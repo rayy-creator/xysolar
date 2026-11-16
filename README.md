@@ -1,21 +1,22 @@
 # XYSOLAR — Explore the Universe
 
-Website astronomi statis dengan 10 galaksi nyata, katalog pilihan objek Tata Surya, pencarian, filter, detail, visual kosmik, support/donasi, dan admin console tersembunyi.
+Website astronomi statis dengan 10 galaksi nyata, katalog pilihan objek astronomi, pencarian, filter, detail, visual kosmik, dan support/donasi.
 
-## Deploy
-Import repository ini ke Vercel. Framework Preset: **Other**. Build Command kosong, Output Directory `.`.
+## Hosting
+Import repository ini ke Vercel. Framework Preset: **Other**. Build Command kosong, Output Directory `.`. Vercel hanya digunakan untuk menyajikan file statis.
 
-## Aktifkan admin (wajib di Vercel)
-Tambahkan Environment Variables berikut pada Project → Settings → Environment Variables:
-- `ADMIN_USERNAME`: username admin (opsional; default `rayy`).\n- `ADMIN_PASSWORD`: password admin kuat pilihan pemilik; masukkan sendiri di Vercel, jangan simpan di GitHub.
-- `ADMIN_SESSION_SECRET`: secret acak minimal 32 karakter.
-- `GITHUB_TOKEN`: Fine-grained GitHub token untuk repository ini saja, permission **Contents: Read and write**.
+## Mengelola website
+Buka `/xy-admin.html` atau edit [site-config.json](https://github.com/rayy-creator/xysolar/edit/main/site-config.json) langsung di GitHub. GitHub akan meminta autentikasi akun pemilik sebelum menerima commit. Setelah commit, Vercel akan melakukan deployment otomatis.
 
-Redeploy setelah menyimpan variables. Buka `/xy-admin.html`. Panel memakai cookie HttpOnly + HMAC; token GitHub dan password tidak ditanam dalam frontend. GitHub Pages saja tidak mendukung fungsi admin server ini; gunakan Vercel.
+**Catatan:** karena proyek ini tanpa backend, tidak ada login admin mandiri di halaman website. Jangan menyimpan password atau GitHub Token di file frontend/repository. Keamanan edit diatur oleh autentikasi dan izin akun GitHub.
 
-Panel mengubah link support/donasi, deskripsi, teks, dan pengumuman dengan commit ke `site-config.json`. Masukkan URL HTTPS Saweria/Socialbuzz milikmu lewat panel.
+Konfigurasi yang dapat diubah:
+- `supportUrl`: URL HTTPS donasi/support.
+- `supportDescription`: deskripsi bagian support.
+- `supportText`: teks bantuan.
+- `announcement`: pengumuman di website.
 
 ## Data & akurasi
-10 galaksi adalah objek nyata: Milky Way, Andromeda, Triangulum, Large Magellanic Cloud, Small Magellanic Cloud, Whirlpool, Sombrero, Pinwheel, Black Eye, Cartwheel. Katalog planet/bulan/objek saat ini adalah pilihan objek terverifikasi, bukan inventaris lengkap setiap galaksi. Tidak ada planet ekstragalaksi yang dikarang sebagai fakta. Ilustrasi bukan peta skala presisi.
+10 galaksi yang ditampilkan adalah objek nyata: Milky Way, Andromeda, Triangulum, Large Magellanic Cloud, Small Magellanic Cloud, Whirlpool, Sombrero, Pinwheel, Black Eye, dan Cartwheel. Katalog objek saat ini adalah pilihan terkurasi, bukan inventaris lengkap seluruh objek di 10 galaksi. Tidak ada planet ekstragalaksi yang dikarang sebagai fakta. Ilustrasi bukan peta skala presisi.
 
 Sumber: [NASA Science](https://science.nasa.gov/), [NASA Images](https://images.nasa.gov/), [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu/), [SIMBAD](https://simbad.cds.unistra.fr/), [ESA](https://www.esa.int/).
