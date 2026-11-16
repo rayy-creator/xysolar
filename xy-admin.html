@@ -3,25 +3,35 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>XYSOLAR · Admin</title><link rel="stylesheet" href="styles.css">
+<title>XYSOLAR · Admin Console</title><link rel="stylesheet" href="styles.css">
 <style>
-.wrap{max-width:760px;margin:60px auto;padding:24px}.panel{background:#0c1223;border:1px solid #343b5b;border-radius:10px;padding:28px;margin-top:28px}.panel h1{font:600 30px 'Space Grotesk';margin:12px 0}.action{display:inline-block;background:#a39aff;color:#101020;padding:13px 18px;border-radius:5px;font-weight:700;text-decoration:none;margin:10px 0}.note{font-size:13px;color:#aab6d0;line-height:1.8;padding:14px;background:#12192b;border-radius:6px}.step{margin:18px 0;color:#dbe3f5;line-height:1.7}
+.wrap{max-width:760px;margin:48px auto;padding:22px}.panel{background:#0c1223;border:1px solid #343b5b;border-radius:12px;padding:26px;margin-top:24px}.panel h1{font:600 30px 'Space Grotesk';margin:12px 0}.form{display:grid;gap:15px;margin-top:22px}.form label{display:grid;gap:8px;font-size:12px;color:#bfc9df}.form input,.form textarea{width:100%;box-sizing:border-box;background:#080d1a;border:1px solid #303a58;border-radius:6px;padding:13px;color:white;font:inherit}.form textarea{min-height:90px}.action{background:#a39aff;color:#101020;border:0;padding:13px 18px;border-radius:6px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.secondary{background:#202943;color:#e8eaff}.status{font-size:12px;color:#b9adff;min-height:18px}.note{font-size:12px;color:#aab6d0;line-height:1.8;padding:14px;background:#12192b;border-radius:6px}.hide{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{margin:20px auto;padding:16px}}
 </style>
 </head>
 <body><main class="wrap">
 <a class="brand" href="/">✧ XYSOLAR</a>
-<section class="panel"><div class="eyebrow">PRIVATE WORKFLOW · GITHUB</div>
-<h1>Admin <em>Console.</em></h1>
-<p>Pengelolaan konfigurasi dilakukan langsung melalui GitHub. Vercel hanya meng-host website statis.</p>
-<div class="step"><b>1.</b> Buka file konfigurasi website di GitHub.</div>
-<a class="action" href="https://github.com/rayy-creator/xysolar/edit/main/site-config.json" target="_blank" rel="noopener">Edit konfigurasi di GitHub ↗</a>
-<div class="step"><b>2.</b> Ubah nilai konfigurasi berikut sesuai kebutuhan, lalu tekan <b>Commit changes</b>.</div>
-<pre class="note">{
-  "supportUrl": "https://saweria.co/username",
-  "supportDescription": "Dukung pengembangan XYSOLAR.",
-  "supportText": "Terima kasih atas dukunganmu!",
-  "announcement": ""
-}</pre>
-<p class="note">Jangan masukkan password atau GitHub Token ke file ini. GitHub akan meminta login akunmu sendiri sebelum perubahan disimpan. Setelah commit, tunggu Vercel menyelesaikan deployment otomatis.</p>
-<p><a href="https://github.com/rayy-creator/xysolar">Lihat repository ↗</a></p>
-</section></main></body></html>
+<section class="panel" id="loginPanel">
+<div class="eyebrow">RESTRICTED AREA · ADMIN ONLY</div><h1>Admin <em>Console.</em></h1>
+<p>Masuk untuk mengelola pengaturan XYSOLAR.</p>
+<form class="form" id="loginForm">
+<label>Username<input id="adminUser" autocomplete="username" required></label>
+<label>Password<input id="adminPass" type="password" autocomplete="current-password" required></label>
+<button class="action" type="submit">Masuk ke Dashboard ↗</button>
+<div class="status" id="loginStatus" aria-live="polite"></div>
+</form>
+<p class="note">Panel ini memakai pemeriksaan JavaScript di browser. Ini bukan autentikasi aman untuk data rahasia karena kode website dapat diperiksa pengunjung.</p>
+</section>
+<section class="panel hide" id="dashboard">
+<div class="top"><div><div class="eyebrow">XYSOLAR CONTROL CENTER</div><h1>Dashboard Admin.</h1><p>Kelola konten bagian support dan pengumuman.</p></div><button class="action secondary" id="logout" type="button">Keluar</button></div>
+<form class="form" id="settingsForm">
+<label>URL donasi / support<input type="url" id="supportUrl" placeholder="https://saweria.co/username"></label>
+<label>Deskripsi support<textarea id="supportDescription" maxlength="300"></textarea></label>
+<label>Teks bantuan<textarea id="supportText" maxlength="180"></textarea></label>
+<label>Pengumuman website<textarea id="announcement" maxlength="180"></textarea></label>
+<div class="grid"><button class="action" type="submit">Siapkan perubahan</button><button class="action secondary" type="button" id="copyConfig">Salin JSON konfigurasi</button></div>
+<div class="status" id="saveStatus" aria-live="polite"></div>
+</form>
+<p class="note">Karena website tidak memakai backend, browser tidak dapat menulis langsung ke repository. Setelah menyiapkan perubahan, salin JSON lalu buka GitHub dan ganti isi <b>site-config.json</b>, kemudian tekan Commit changes. Vercel akan deploy otomatis.</p>
+<a class="action secondary" href="https://github.com/rayy-creator/xysolar/edit/main/site-config.json" target="_blank" rel="noopener">Buka site-config.json di GitHub ↗</a>
+</section>
+</main><script src="admin.js"></script></body></html>
