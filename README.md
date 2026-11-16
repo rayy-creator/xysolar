@@ -7,7 +7,7 @@ Import repository ini ke Vercel. Framework Preset: **Other**. Build Command koso
 
 ## Aktifkan admin (wajib di Vercel)
 Tambahkan Environment Variables berikut pada Project → Settings → Environment Variables:
-- `ADMIN_PASSWORD`: password admin kuat pilihan pemilik.
+- `ADMIN_USERNAME`: username admin (opsional; default `rayy`).\n- `ADMIN_PASSWORD`: password admin kuat pilihan pemilik; masukkan sendiri di Vercel, jangan simpan di GitHub.
 - `ADMIN_SESSION_SECRET`: secret acak minimal 32 karakter.
 - `GITHUB_TOKEN`: Fine-grained GitHub token untuk repository ini saja, permission **Contents: Read and write**.
 
