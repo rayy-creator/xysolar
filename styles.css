@@ -38,3 +38,24 @@ nav a{color:#52606b}
 footer{color:#52606b;border-color:#101820}
 
 .brand{display:flex;align-items:center;gap:10px}.brand .xy-logo{width:48px;height:34px;object-fit:contain}
+
+
+/* XY red-led neo-brutalist identity — preserve solar/universe experience */
+:root{--bg:#f4f0e8;--panel:#fffdf8;--line:#151515;--txt:#151515;--muted:#5d5752;--purple:#e32636;--display:'Space Grotesk',sans-serif}
+body{background:var(--bg);color:var(--txt)}
+header{background:#f4f0e8ed;border-bottom:2px solid #151515}
+nav a{color:#514b47}nav a:hover{color:#e32636}
+.hero{background:radial-gradient(ellipse at 78% 42%,#ff9ba3,#e32636 26%,#f4f0e8 70%);color:#151515}
+.hero h1 em,h2 em{color:#e32636}.eyebrow{color:#e32636}
+.btn{background:#e32636;color:#fff;border:2px solid #151515;border-radius:8px;box-shadow:4px 4px 0 #151515}
+.stats{background:#fffdf8;border-block:2px solid #151515}
+.section,.feature,.support{border-color:#151515}
+.galaxy,.object,.resources a,.facts div{background:#fffdf8;color:#151515;border:2px solid #151515;border-radius:8px;box-shadow:4px 4px 0 #151515}
+.galaxy small,.object i,.object small,.textlink{color:#e32636}
+.feature{background:#f0e7e2}.support{background:#e32636;color:#fff;border-block:2px solid #151515}
+.support p,.support small{color:#fff}
+.orbits{border-color:#e32636}.orbits:before,.orbits:after{border-color:#e32636}
+footer{color:#5d5752}footer b{color:#e32636}
+dialog{background:#fffdf8;color:#151515;border:2px solid #151515;border-radius:10px;box-shadow:6px 6px 0 #151515}
+@media(max-width:600px){header{background:#f4f0e8ed}.hero{background:radial-gradient(ellipse at 78% 42%,#ff9ba3,#e32636 27%,#f4f0e8 70%)}}
+
