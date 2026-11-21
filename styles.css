@@ -85,7 +85,7 @@ dialog{background:#151922;color:#f4f4f5;border:1px solid #343b48;border-radius:1
 :root{--bg:#101217;--panel:#1b2028;--line:#353a43;--txt:#e8e8e6;--muted:#a1a4a8;--purple:#c94a52}
 body{background:#101217;color:#e8e8e6}
 header{height:70px;background:rgba(16,18,23,.92);border-bottom:2px solid #080808;backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:10px;letter-spacing:1.4px}.brand:before{content:"";width:36px;height:28px;background:url('/xy-logo.svg') center/contain no-repeat}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:1.4px}.brand:before{content:"";width:36px;height:28px;background:url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20220%22%3E%3Cpath%20d%3D%22M22%20190%20202%2020h95L117%20190Z%22%20fill%3D%22%23e32636%22%20stroke%3D%22%23090909%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M22%2024h72q12%200%2022%209l55%2055-35%2032L22%2024Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23111%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22m161%20132%2035-32%2093%2096q8%2010-8%2010h-55q-14%200-23-10Z%22%20fill%3D%22%23fff%22%20stroke%3D%22%23111%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E') center/contain no-repeat}
 nav a{color:#b8bbc0}nav a:hover{color:#df777c}
 .hero{background:radial-gradient(ellipse at 76% 40%,#3b272b 0,#242126 25%,#101217 70%);border:0}
 .hero:after{opacity:.55}.hero h1{color:#eeeae3;letter-spacing:-.04em}.hero h1 em,h2 em{color:#df777c}
