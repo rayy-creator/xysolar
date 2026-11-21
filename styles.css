@@ -36,3 +36,5 @@ nav a{color:#52606b}
 .sim-shell{background:#0b1220}
 .sim-info,.sim-actions button,.sim-targets button{background:#fffdf6;color:#101820;border:2px solid #101820}
 footer{color:#52606b;border-color:#101820}
+
+.brand{display:flex;align-items:center;gap:10px}.brand .xy-logo{width:48px;height:34px;object-fit:contain}
