@@ -79,3 +79,23 @@ footer{color:#a1a1aa;border-color:#252b36}
 dialog{background:#151922;color:#f4f4f5;border:1px solid #343b48;border-radius:14px;box-shadow:0 18px 60px #0008}
 @media(max-width:700px){header{padding:0 18px}nav{gap:14px}nav a{font-size:11px}.hero{padding:140px 7% 65px}.hero:after{width:220px;height:220px;right:-5%;top:20%}}
 
+
+
+/* XYSOLAR — restrained dark space palette with XY red signature */
+:root{--bg:#101217;--panel:#1b2028;--line:#353a43;--txt:#e8e8e6;--muted:#a1a4a8;--purple:#c94a52}
+body{background:#101217;color:#e8e8e6}
+header{height:70px;background:rgba(16,18,23,.92);border-bottom:2px solid #080808;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px;letter-spacing:1.4px}.brand:before{content:"";width:36px;height:28px;background:url('/xy-logo.svg') center/contain no-repeat}
+nav a{color:#b8bbc0}nav a:hover{color:#df777c}
+.hero{background:radial-gradient(ellipse at 76% 40%,#3b272b 0,#242126 25%,#101217 70%);border:0}
+.hero:after{opacity:.55}.hero h1{color:#eeeae3;letter-spacing:-.04em}.hero h1 em,h2 em{color:#df777c}
+.eyebrow{color:#df777c}
+.btn,.filter.active,.sim-actions button.active,.sim-targets button.active{background:#c94a52;color:#fff;border:2px solid #080808;box-shadow:3px 3px 0 #080808;border-radius:8px}
+.stats,.feature,.support{background:#191d24;border-color:#353a43}
+.galaxy,.object,.resources a,.facts div{background:#1b2028;color:#e8e8e6;border:2px solid #080808;box-shadow:3px 3px 0 #080808;border-radius:10px}
+.galaxy small,.object i,.object small,.textlink{color:#df777c}
+.feature{background:#1a1e25}.support{background:#38262a;color:#f3ece7;border:2px solid #080808}
+footer{color:#a1a4a8;border-color:#353a43}
+dialog{background:#1b2028;color:#e8e8e6;border:2px solid #080808;border-radius:11px;box-shadow:4px 4px 0 #080808}
+@media(max-width:700px){header{padding:0 18px}nav{gap:14px}nav a{font-size:11px}.hero{padding:140px 7% 65px}.hero:after{width:220px;height:220px;right:-5%;top:20%}}
+
