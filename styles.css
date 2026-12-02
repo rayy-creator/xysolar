@@ -73,3 +73,8 @@ body.light .sidebar{background:rgba(255,255,255,.94)}.sidebar.closed{width:0;pad
 .auth-wrap button:focus-visible,.auth-wrap a:focus-visible{outline:0;box-shadow:0 0 0 3px var(--auth-ring);border-radius:6px}
 @media(max-width:480px){.auth-header{height:54px;padding:0 18px}.auth-page{justify-content:center;padding:34px 23px 28px}.auth-card{max-width:348px}.auth-heading-mark{margin-bottom:23px}.auth-legal{margin-top:34px}}
 @media(prefers-reduced-motion:reduce){.auth-wrap *{transition:none!important;animation-duration:1.5s!important}}
+
+/* Brand asset and legal navigation */
+.auth-brand-logo{display:block;width:30px;height:25px;object-fit:contain;flex:0 0 auto}
+.auth-legal a{font-weight:600;text-decoration:none}
+.auth-legal a:hover{text-decoration:underline;text-underline-offset:3px}
