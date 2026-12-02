@@ -21,11 +21,11 @@ $("auth-form").addEventListener("submit",async e=>{
  e.preventDefault();authMessage("");
  const email=$("email").value.trim(),password=$("password").value;
  let valid=true;
- valid=fieldError("email-error",/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)?"":"Masukkan alamat email yang valid.")&&valid;
- valid=fieldError("password-error",password.length>=8?"":"Password minimal 8 karakter.")&&valid;
+ valid=fieldError("email",/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)?"":"Masukkan alamat email yang valid.")&&valid;
+ valid=fieldError("password",password.length>=8?"":"Password minimal 8 karakter.")&&valid;
  if(signup){
-  valid=fieldError("name-error",$("name").value.trim()?"":"Nama wajib diisi.")&&valid;
-  valid=fieldError("confirm-error",$("confirm-password").value===password&&password?"":"Konfirmasi password tidak sama.")&&valid;
+  valid=fieldError("name",$("name").value.trim()?"":"Nama wajib diisi.")&&valid;
+  valid=fieldError("confirm-password",$("confirm-password").value===password&&password?"":"Konfirmasi password tidak sama.")&&valid;
  }
  if(!valid)return;
  const btn=$("auth-submit"),original=btn.textContent;btn.disabled=true;btn.textContent=signup?"Membuat akun…":"Memproses…";
