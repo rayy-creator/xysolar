@@ -3,21 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f4f0e8">
+<meta name="theme-color" content="#111111">
 <meta name="description" content="Syarat dan Ketentuan penggunaan ekosistem dan layanan XY.">
 <title>Syarat dan Ketentuan — XY</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>:root{color-scheme:light;--bg:#fff;--paper:#fff;--ink:#111;--muted:#707070;--line:#e8e8e8;--soft:#f7f7f7;--accent:#e32636}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#090909;--paper:#111;--ink:#f5f5f5;--muted:#aaa;--line:#2b2b2b;--soft:#171717;--accent:#ff5a65}}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 Geist,Inter,system-ui,sans-serif}a{color:inherit}
-header{height:64px;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,4vw,56px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:14px;font-weight:650;letter-spacing:-.2px}.brand img{width:38px;height:34px;object-fit:contain;display:block}.back{font-size:12px;font-weight:600;color:var(--muted);text-decoration:none}.back:hover{color:var(--ink)}
-main{width:min(880px,calc(100% - 40px));margin:62px auto 90px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}h1,h2,h3{font-family:Geist,Inter,system-ui,sans-serif;line-height:1.2;letter-spacing:-.045em}h1{font-size:clamp(38px,7vw,64px);margin:13px 0;font-weight:650}h1 em{font-style:normal;color:var(--accent)}.intro{max-width:720px;color:var(--muted);font-size:15px}.updated{display:inline-block;margin:20px 0 28px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.05em}
-.contents,.policy,.document{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px 28px;margin:20px 0}.contents h2{font-size:16px;margin:0 0 12px}.contents ol{columns:2;column-gap:34px;padding-left:20px;margin:0}.contents li{break-inside:avoid;padding:3px 0;font-size:12px;color:var(--muted)}.contents a{text-decoration:none}.contents a:hover{color:var(--accent)}
-.policy section,.document section{padding:20px 0;border-bottom:1px solid var(--line);scroll-margin-top:85px}.policy section:first-child,.document section:first-child{padding-top:0}.policy section:last-child,.document section:last-child{border:0;padding-bottom:0}.policy h2,.document h2{font-size:19px;margin:0 0 10px}.policy h3,.document h3{font-size:15px;margin:17px 0 7px}.policy p,.document p{margin:8px 0;color:var(--muted)}.policy ul,.policy ol,.document ul,.document ol{padding-left:22px;color:var(--muted)}.policy li,.document li{padding:3px 0}.callout{border-left:3px solid var(--accent);padding:12px 15px;background:var(--soft);margin:15px 0}.email{font-weight:650;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
-footer{border-top:1px solid var(--line);padding:22px clamp(18px,4vw,56px);display:flex;justify-content:space-between;gap:14px;align-items:center;color:var(--muted);font-size:11px}footer a{text-decoration:none;font-weight:650}footer a:hover{color:var(--ink)}
-@media(max-width:600px){header{height:58px;padding:0 16px}.brand img{width:34px;height:30px}main{margin:42px auto 60px}.contents,.policy,.document{padding:18px}.contents ol{columns:1}footer{padding:20px 16px;align-items:flex-start;flex-direction:column}}</style>
+<style>:root{color-scheme:light;--paper:#f3f1ec;--ink:#191919;--muted:#65635f;--line:#d8d4cc;--accent:#d51f32;--panel:#fffefa;--header:#111}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#101010;--ink:#f4f1eb;--muted:#aaa69f;--line:#33312e;--accent:#ff5969;--panel:#191817;--header:#050505}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.78 Geist,Inter,system-ui,sans-serif}
+header{height:68px;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,72px);background:var(--header);color:#fff;border-bottom:3px solid var(--accent)}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.02em}.brand img{width:37px;height:33px;object-fit:contain}.back{color:#d7d4d0;text-decoration:none;font-size:12px;font-weight:600}.back:hover{color:#fff}
+main{width:min(1180px,calc(100% - 48px));margin:54px auto 100px;display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr);grid-template-areas:"eyebrow eyebrow" "title title" "intro intro" "updated updated" "contents article";gap:0 38px;align-items:start}
+main>.eyebrow{grid-area:eyebrow;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+main>h1{grid-area:title;font-size:clamp(42px,6vw,72px);line-height:1.02;letter-spacing:-.065em;margin:13px 0 16px;font-weight:750;max-width:900px}
+h1 em{font-style:normal;color:var(--accent)}
+.intro{grid-area:intro;max-width:780px;margin:0;color:var(--muted);font-size:16px}
+.updated{grid-area:updated;display:inline-flex;width:max-content;margin:23px 0 34px;padding:7px 12px;border-left:3px solid var(--accent);background:var(--panel);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.1em}
+.contents{grid-area:contents;position:sticky;top:92px;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0;margin:0}
+.contents h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;margin:0 0 14px;color:var(--muted)}
+.contents ol{list-style:none;columns:1;padding:0;margin:0;counter-reset:legal}
+.contents li{counter-increment:legal;padding:0;margin:0;border-bottom:1px solid var(--line)}
+.contents li a{display:block;padding:7px 8px 7px 0;color:var(--muted);font-size:11px;text-decoration:none;line-height:1.45}
+.contents li a:before{content:counter(legal,decimal-leading-zero) "  ";color:var(--accent);font-weight:800;letter-spacing:.05em}
+.contents li a:hover{color:var(--ink);padding-left:5px}
+.policy,.document{grid-area:article;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:clamp(22px,4vw,48px);margin:0;box-shadow:8px 8px 0 color-mix(in srgb,var(--ink) 7%,transparent)}
+.policy section,.document section{padding:23px 0;border-bottom:1px solid var(--line);scroll-margin-top:90px}
+.policy section:first-child,.document section:first-child{padding-top:0}.policy section:last-child,.document section:last-child{border:0;padding-bottom:0}
+.policy h2,.document h2{font-size:20px;line-height:1.25;letter-spacing:-.035em;margin:0 0 12px}
+.policy h2:before,.document h2:before{content:"";display:inline-block;width:4px;height:19px;background:var(--accent);margin:0 12px -3px 0}
+.policy h3,.document h3{font-size:15px;margin:18px 0 7px}.policy p,.document p{margin:8px 0;color:var(--muted)}
+.policy ul,.policy ol,.document ul,.document ol{padding-left:22px;color:var(--muted)}.policy li,.document li{padding:3px 0}
+.callout{border-left:3px solid var(--accent);padding:12px 15px;background:var(--paper);margin:15px 0}
+.email{font-weight:700;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);padding:25px clamp(20px,5vw,72px);display:flex;justify-content:space-between;gap:14px;align-items:center;background:var(--header);color:#c5c1bb;font-size:11px}
+footer a{color:#fff;text-decoration:none;font-weight:700}footer a:hover{color:#ff7581}
+@media(max-width:760px){header{height:60px;padding:0 17px}.brand img{width:32px;height:29px}main{width:calc(100% - 32px);margin:38px auto 65px;grid-template-columns:1fr;grid-template-areas:"eyebrow" "title" "intro" "updated" "contents" "article";gap:0}main>h1{font-size:clamp(40px,12vw,58px)}.contents{position:static;padding:15px 0;margin:0 0 18px}.contents ol{columns:2;column-gap:18px}.contents li a{font-size:10px}.policy,.document{padding:22px 19px;box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 7%,transparent)}footer{padding:22px 17px;align-items:flex-start;flex-direction:column}}
+</style>
 <link rel="icon" href="https://xyofficial.vercel.app/favicon.svg"><link rel="shortcut icon" href="/favicon.svg">
 </head>
 <body>
