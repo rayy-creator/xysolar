@@ -8,10 +8,10 @@
 <title>Syarat dan Ketentuan — XY</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>:root{color-scheme:light;--paper:#f3f1ec;--ink:#191919;--muted:#65635f;--line:#d8d4cc;--accent:#d51f32;--panel:#fffefa;--header:#111}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#101010;--ink:#f4f1eb;--muted:#aaa69f;--line:#33312e;--accent:#ff5969;--panel:#191817;--header:#050505}}
+<style>:root{color-scheme:light;--paper:#101011;--ink:#f4f4f5;--muted:#a1a1aa;--line:#333336;--accent:#e11d35;--panel:#181819;--header:#101011}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#fafafa;--ink:#18181b;--muted:#71717a;--line:#e4e4e7;--accent:#c9152d;--panel:#fff;--header:#18181b}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.78 Geist,Inter,system-ui,sans-serif}
-header{height:68px;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,72px);background:var(--header);color:#fff;border-bottom:3px solid var(--accent)}
+header{height:68px;position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,72px);background:var(--header);color:#fff;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-size:14px;font-weight:700;letter-spacing:.02em}.brand img{width:37px;height:33px;object-fit:contain}.back{color:#d7d4d0;text-decoration:none;font-size:12px;font-weight:600}.back:hover{color:#fff}
 main{width:min(1180px,calc(100% - 48px));margin:54px auto 100px;display:grid;grid-template-columns:minmax(220px,270px) minmax(0,1fr);grid-template-areas:"eyebrow eyebrow" "title title" "intro intro" "updated updated" "contents article";gap:0 38px;align-items:start}
 main>.eyebrow{grid-area:eyebrow;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
@@ -19,14 +19,14 @@ main>h1{grid-area:title;font-size:clamp(42px,6vw,72px);line-height:1.02;letter-s
 h1 em{font-style:normal;color:var(--accent)}
 .intro{grid-area:intro;max-width:780px;margin:0;color:var(--muted);font-size:16px}
 .updated{grid-area:updated;display:inline-flex;width:max-content;margin:23px 0 34px;padding:7px 12px;border-left:3px solid var(--accent);background:var(--panel);color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.1em}
-.contents{grid-area:contents;position:sticky;top:92px;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:18px 0;margin:0}
+.contents{grid-area:contents;position:sticky;top:92px;background:transparent;border:0;border-top:1px solid var(--line);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0;background:var(--panel)}
 .contents h2{font-size:12px;text-transform:uppercase;letter-spacing:.14em;margin:0 0 14px;color:var(--muted)}
 .contents ol{list-style:none;columns:1;padding:0;margin:0;counter-reset:legal}
 .contents li{counter-increment:legal;padding:0;margin:0;border-bottom:1px solid var(--line)}
 .contents li a{display:block;padding:7px 8px 7px 0;color:var(--muted);font-size:11px;text-decoration:none;line-height:1.45}
 .contents li a:before{content:counter(legal,decimal-leading-zero) "  ";color:var(--accent);font-weight:800;letter-spacing:.05em}
 .contents li a:hover{color:var(--ink);padding-left:5px}
-.policy,.document{grid-area:article;background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:clamp(22px,4vw,48px);margin:0;box-shadow:8px 8px 0 color-mix(in srgb,var(--ink) 7%,transparent)}
+.policy,.document{grid-area:article;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(22px,4vw,48px);margin:0;box-shadow:0 14px 36px color-mix(in srgb,var(--ink) 9%,transparent)}
 .policy section,.document section{padding:23px 0;border-bottom:1px solid var(--line);scroll-margin-top:90px}
 .policy section:first-child,.document section:first-child{padding-top:0}.policy section:last-child,.document section:last-child{border:0;padding-bottom:0}
 .policy h2,.document h2{font-size:20px;line-height:1.25;letter-spacing:-.035em;margin:0 0 12px}
@@ -37,7 +37,7 @@ h1 em{font-style:normal;color:var(--accent)}
 .email{font-weight:700;color:var(--accent);text-decoration:none;overflow-wrap:anywhere}
 footer{border-top:1px solid var(--line);padding:25px clamp(20px,5vw,72px);display:flex;justify-content:space-between;gap:14px;align-items:center;background:var(--header);color:#c5c1bb;font-size:11px}
 footer a{color:#fff;text-decoration:none;font-weight:700}footer a:hover{color:#ff7581}
-@media(max-width:760px){header{height:60px;padding:0 17px}.brand img{width:32px;height:29px}main{width:calc(100% - 32px);margin:38px auto 65px;grid-template-columns:1fr;grid-template-areas:"eyebrow" "title" "intro" "updated" "contents" "article";gap:0}main>h1{font-size:clamp(40px,12vw,58px)}.contents{position:static;padding:15px 0;margin:0 0 18px}.contents ol{columns:2;column-gap:18px}.contents li a{font-size:10px}.policy,.document{padding:22px 19px;box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 7%,transparent)}footer{padding:22px 17px;align-items:flex-start;flex-direction:column}}
+@media(max-width:760px){header{height:60px;padding:0 17px}.brand img{width:32px;height:29px}main{width:calc(100% - 32px);margin:38px auto 65px;grid-template-columns:1fr;grid-template-areas:"eyebrow" "title" "intro" "updated" "contents" "article";gap:0}main>h1{font-size:clamp(40px,12vw,58px)}.contents{position:static;padding:15px 0;margin:0 0 18px}.contents ol{columns:2;column-gap:18px}.contents li a{font-size:10px}.policy,.document{padding:22px 19px;box-shadow:0 10px 26px color-mix(in srgb,var(--ink) 9%,transparent)}footer{padding:22px 17px;align-items:flex-start;flex-direction:column}}
 </style>
 <link rel="icon" href="https://xyofficial.vercel.app/favicon.svg"><link rel="shortcut icon" href="/favicon.svg">
 </head>
