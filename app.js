@@ -47,10 +47,10 @@ $("auth-switch").onclick=()=>{
  $("confirm-label").classList.toggle("hidden",!signup);
  $("auth-title").textContent=signup?"Buat akun baru":"Masuk ke akunmu";
  $("auth-subtitle").textContent=signup?"Mulai menggunakan XY AI.":"Selamat datang kembali di XY AI.";
- $("auth-submit").textContent=signup?"Buat akun":"Masuk";
+ $("auth-submit").textContent=signup?"Daftar":"Masuk";
  $("password").autocomplete=signup?"new-password":"current-password";
  $("auth-switch-text").textContent=signup?"Sudah punya akun?":"Belum punya akun?";
- $("auth-switch").textContent=signup?"Masuk":"Daftar";
+ $("auth-switch").textContent=signup?"Login":"Daftar";
  $("forgot-password").classList.toggle("hidden",signup);
  $("confirm-password").value="";authMessage("");
  document.querySelectorAll(".field-error").forEach(el=>el.textContent="");
