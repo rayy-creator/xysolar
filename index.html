@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>Masuk — XY AI</title>
-<link rel="icon" href="/xy-logo.svg">
+<link rel="icon" href="/favicon.svg?v=xy-brand-20261202">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
 <div id="auth" class="auth-wrap">
   <header class="auth-header">
     <a class="auth-brand" href="/" aria-label="XY AI beranda">
-      <img class="auth-brand-logo" src="https://xyofficial.vercel.app/XY-LOGO.webp" alt="Logo XY"><span>XY AI</span>
+      <img class="auth-brand-logo" src="/xy-logo.svg" alt="Logo XY"><span>XY AI</span>
     </a>
     <a class="auth-help" href="https://sociabuzz.com/xyofficial/tribe">Bantuan</a>
   </header>
@@ -72,9 +72,9 @@
   </main>
 </div>
 <div id="app" class="shell hidden">
-<aside id="sidebar" class="sidebar"><div class="side-top"><a class="brand" href="#"><span class="brand-mark small">XY</span><b>XY AI</b></a><button id="collapse" class="icon-btn" title="Tutup sidebar">‹</button></div><button id="new-chat" class="new-chat"><span>＋</span> Chat baru</button><button id="search-toggle" class="side-action">⌕　Cari chat</button><input id="history-search" class="history-search hidden" placeholder="Cari riwayat…"><div class="history-label">Terbaru</div><div id="history" class="history-list"></div><div class="side-bottom"><button id="plans-open" class="side-action">✧　Paket & batas penggunaan</button><button id="settings-open" class="side-action">⚙　Pengaturan</button><div class="user-row"><div class="avatar" id="avatar">U</div><div class="user-meta"><b id="user-name">Pengguna</b><small id="user-plan">Normal</small></div><button id="logout" class="icon-btn">⋯</button></div></div></aside>
+<aside id="sidebar" class="sidebar"><div class="side-top"><a class="brand" href="#"><img class="brand-mark small" src="/xy-logo.svg" alt="XY"><b>XY AI</b></a><button id="collapse" class="icon-btn" title="Tutup sidebar">‹</button></div><button id="new-chat" class="new-chat"><span>＋</span> Chat baru</button><button id="search-toggle" class="side-action">⌕　Cari chat</button><input id="history-search" class="history-search hidden" placeholder="Cari riwayat…"><div class="history-label">Terbaru</div><div id="history" class="history-list"></div><div class="side-bottom"><button id="plans-open" class="side-action">✧　Paket & batas penggunaan</button><button id="settings-open" class="side-action">⚙　Pengaturan</button><div class="user-row"><div class="avatar" id="avatar">U</div><div class="user-meta"><b id="user-name">Pengguna</b><small id="user-plan">Normal</small></div><button id="logout" class="icon-btn">⋯</button></div></div></aside>
 <main class="main"><header class="topbar"><button id="mobile-menu" class="icon-btn">☰</button><div class="model-wrap"><button id="model-button" class="model-button"><span id="model-label">DeepSeek V4 Flash</span> <span>⌄</span></button><div id="model-menu" class="model-menu hidden"></div></div><div class="top-actions"><button id="theme-toggle" class="icon-btn" title="Ganti tema">◐</button><button id="admin-open" class="icon-btn hidden" title="Admin">⚙</button></div></header>
-<section id="welcome" class="welcome"><div class="welcome-logo">XY</div><h1>Apa yang ingin kamu lakukan hari ini?</h1><p class="muted">Tanyakan apa saja. Mulai dari ide sederhana hingga hal yang kompleks.</p><div class="suggestions"><button data-prompt="Jelaskan konsep yang sulit dengan bahasa sederhana.">Jelaskan sebuah konsep</button><button data-prompt="Bantu aku membuat rencana proyek dari awal.">Buat rencana proyek</button><button data-prompt="Bantu periksa dan perbaiki kode ini.">Bantu coding</button></div></section>
+<section id="welcome" class="welcome"><img class="welcome-logo" src="/xy-logo.svg" alt="XY"><h1>Apa yang ingin kamu lakukan hari ini?</h1><p class="muted">Tanyakan apa saja. Mulai dari ide sederhana hingga hal yang kompleks.</p><div class="suggestions"><button data-prompt="Jelaskan konsep yang sulit dengan bahasa sederhana.">Jelaskan sebuah konsep</button><button data-prompt="Bantu aku membuat rencana proyek dari awal.">Buat rencana proyek</button><button data-prompt="Bantu periksa dan perbaiki kode ini.">Bantu coding</button></div></section>
 <section id="messages" class="messages hidden"></section>
 <div class="composer-area"><div class="composer"><textarea id="prompt" rows="1" placeholder="Kirim pesan ke XY AI…" maxlength="20000"></textarea><div class="composer-bottom"><div class="composer-hint">XY AI dapat membuat kesalahan. Periksa informasi penting.</div><button id="send" class="send-btn" title="Kirim">↑</button></div></div></div>
 <div id="toast" class="toast hidden"></div>
