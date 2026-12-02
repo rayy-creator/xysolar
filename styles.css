@@ -30,3 +30,46 @@ body.light .sidebar{background:rgba(255,255,255,.94)}.sidebar.closed{width:0;pad
 .modal{position:fixed;inset:0;background:#05040bcc;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;z-index:20}.modal-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;width:min(540px,100%);max-height:85dvh;overflow:auto;padding:30px;box-shadow:0 25px 90px #0008}.modal-x{position:absolute;right:13px;top:12px;font-size:22px}.modal-card h2{font:600 22px 'Space Grotesk';letter-spacing:-.5px;margin:0 35px 12px 0}.plan-row{border:1px solid var(--line);background:var(--panel2);padding:14px;border-radius:13px;margin:9px 0}.plan-row small{color:var(--muted)}.toast{position:absolute;bottom:115px;left:50%;transform:translateX(-50%);background:var(--panel3);border:1px solid #66518c;padding:10px 16px;border-radius:12px;z-index:8;font-size:12px;box-shadow:0 10px 35px #0006;max-width:90%;text-align:center}
 @media(max-width:700px){.sidebar{position:fixed;z-index:10;inset:0 auto 0 0;width:min(300px,88vw);box-shadow:18px 0 50px #0009}.sidebar.closed{width:0}.topbar{height:60px;padding:0 12px}.welcome{padding:25px 20px 170px}.welcome-logo{width:66px;height:66px;border-radius:22px;font-size:33px;margin-bottom:23px}.welcome h1{font-size:27px;letter-spacing:-.9px}.welcome>.muted{font-size:13px}.suggestions{gap:8px;margin-top:24px}.suggestions button{font-size:11px;padding:10px 12px}.messages{padding:14px 15px 165px}.message{gap:9px;margin:20px 0}.message .content{font-size:13px;max-width:calc(100% - 40px)}.message .role{width:29px;height:29px;border-radius:9px}.composer-area{padding:20px 10px 12px}.composer{border-radius:17px;padding:11px 11px 8px}.composer-hint{max-width:230px;font-size:9px}.auth-card{padding:30px 23px;border-radius:21px}.model-button{font-size:12px;padding:8px 10px}.top-actions{gap:4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* XY AI authentication — restrained monochrome layout */
+.auth-wrap{--auth-bg:#fff;--auth-text:#090909;--auth-muted:#707070;--auth-line:#e5e5e5;--auth-hover:#b8b8b8;--auth-ring:rgba(0,0,0,.12);--auth-button:#090909;--auth-button-text:#fff;--auth-error:#d92d20;position:relative;display:flex;flex-direction:column;min-height:100svh;padding:0;background:var(--auth-bg);color:var(--auth-text);font-family:"Geist",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;isolation:isolate}
+@media(prefers-color-scheme:dark){.auth-wrap:not([data-theme="light"]){--auth-bg:#000;--auth-text:#ededed;--auth-muted:#a1a1a1;--auth-line:#2e2e2e;--auth-hover:#555;--auth-ring:rgba(255,255,255,.18);--auth-button:#ededed;--auth-button-text:#000;--auth-error:#ff6a5e}}
+.auth-wrap[data-theme="dark]{--auth-bg:#000;--auth-text:#ededed;--auth-muted:#a1a1a1;--auth-line:#2e2e2e;--auth-hover:#555;--auth-ring:rgba(255,255,255,.18);--auth-button:#ededed;--auth-button-text:#000;--auth-error:#ff6a5e}
+.auth-header{height:57px;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--auth-line);background:var(--auth-bg)}
+.auth-brand{display:flex;align-items:center;gap:9px;color:var(--auth-text);font:600 15px "Geist",sans-serif;letter-spacing:-.2px;text-decoration:none}
+.auth-brand-mark,.auth-heading-mark{display:grid;place-items:center;background:var(--auth-text);color:var(--auth-bg);font-weight:700;letter-spacing:-1.7px}
+.auth-brand-mark{width:27px;height:27px;border-radius:7px;font-size:15px}
+.auth-help{padding:6px 10px;border-radius:6px;color:var(--auth-muted);text-decoration:none;font-size:13px}.auth-help:hover{color:var(--auth-text)}
+.auth-page{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:42px 20px 35px}
+.auth-card{width:min(348px,100%);padding:0;background:transparent;border:0;border-radius:0;text-align:left;box-shadow:none;color:var(--auth-text)}
+.auth-heading-mark{width:42px;height:42px;border-radius:11px;font:700 21px "Geist",sans-serif;margin:0 0 25px}
+.auth-card h1{margin:0 0 6px;font:600 24px/1.25 "Geist",sans-serif;letter-spacing:-.72px;color:var(--auth-text)}
+.auth-subtitle{margin:0 0 28px;color:var(--auth-muted);font-size:14px}
+.auth-card form{display:grid;gap:16px;margin:0;text-align:left}
+.auth-field{display:grid;gap:6px;margin:0;color:var(--auth-text);font-size:13px;font-weight:500}
+.auth-label-row{display:flex;justify-content:space-between;align-items:baseline}
+.auth-field input{width:100%;height:40px;margin:0;padding:0 12px;border:1px solid var(--auth-line);border-radius:6px;background:var(--auth-bg);color:var(--auth-text);font:400 14px "Geist",sans-serif;outline:0;transition:border-color .12s,box-shadow .12s}
+.auth-field input::placeholder{color:var(--auth-muted);opacity:.75}
+.auth-field input:hover{border-color:var(--auth-hover)}
+.auth-field input:focus{border-color:var(--auth-text);box-shadow:0 0 0 3px var(--auth-ring)}
+.auth-field input[aria-invalid="true"]{border-color:var(--auth-error)}
+.auth-input-wrap{position:relative;display:block}
+.auth-input-wrap input{padding-right:42px}
+.password-toggle{position:absolute;right:1px;top:1px;width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:var(--auth-muted);cursor:pointer}
+.password-toggle:hover{color:var(--auth-text)}.password-toggle svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.4}
+.forgot-link{padding:0;border:0;background:transparent;color:var(--auth-muted);font:400 12px "Geist",sans-serif;cursor:pointer}.forgot-link:hover{color:var(--auth-text)}
+.field-error{min-height:0;color:var(--auth-error);font-size:12px;font-weight:400}.field-error:empty{display:none}
+.auth-primary,.auth-google{width:100%;height:40px;display:flex;align-items:center;justify-content:center;gap:9px;border-radius:6px;font:500 14px "Geist",sans-serif;cursor:pointer;transition:background .12s,border-color .12s,opacity .12s}
+.auth-primary{margin-top:4px;border:1px solid var(--auth-button);background:var(--auth-button);color:var(--auth-button-text)}
+.auth-primary:hover{filter:brightness(.88)}.auth-primary:disabled{opacity:.6;cursor:wait}
+.auth-google{border:1px solid var(--auth-line);background:var(--auth-bg);color:var(--auth-text)}
+.auth-google:hover{border-color:var(--auth-hover)}.auth-google svg{width:16px;height:16px;flex-shrink:0}
+.auth-divider{display:flex;align-items:center;gap:12px;color:var(--auth-muted);font-size:12px}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--auth-line)}
+.auth-switch{margin:27px 0 0;text-align:center;color:var(--auth-muted);font-size:13px}
+.auth-switch-button{padding:0;border:0;background:transparent;color:var(--auth-text);font:600 13px "Geist",sans-serif;cursor:pointer}.auth-switch-button:hover{text-decoration:underline;text-underline-offset:3px}
+.auth-status{min-height:18px;margin:14px 0 0;text-align:center;color:var(--auth-muted);font-size:12px;overflow-wrap:anywhere}.auth-status.error{color:var(--auth-error)}
+.auth-legal{max-width:348px;margin:39px 0 0;text-align:center;color:var(--auth-muted);font-size:11px}.auth-legal a{color:var(--auth-muted);text-underline-offset:2px}.auth-legal a:hover{color:var(--auth-text)}
+.auth-wrap button:focus-visible,.auth-wrap a:focus-visible{outline:0;box-shadow:0 0 0 3px var(--auth-ring);border-radius:6px}
+@media(max-width:480px){.auth-header{height:54px;padding:0 18px}.auth-page{justify-content:center;padding:34px 23px 28px}.auth-card{max-width:348px}.auth-heading-mark{margin-bottom:23px}.auth-legal{margin-top:34px}}
+@media(prefers-reduced-motion:reduce){.auth-wrap *{transition:none!important;animation-duration:1.5s!important}}
