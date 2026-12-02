@@ -15,8 +15,58 @@ async function loadChats(){const {data,error}=await supabase.from("xyai_chats").
 function addMessage(role,text){const wrap=document.createElement("div");wrap.className="message "+role;wrap.innerHTML=(role==="assistant"?'<div class="role">XY</div>':'')+'<div class="content"></div>'+(role==="user"?'<div class="role">K</div>':'');wrap.querySelector(".content").textContent=text;$("messages").append(wrap);$("messages").scrollTop=$("messages").scrollHeight;return wrap.querySelector(".content")}
 async function openChat(id){currentChat=id;$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");$("messages").innerHTML="";const {data}=await supabase.from("xyai_messages").select("role,content").eq("chat_id",id).order("created_at");(data||[]).forEach(m=>addMessage(m.role,m.content));renderHistory()}
 async function send(){const text=$("prompt").value.trim();if(!text||busy)return;if(!user){showAuth();return}busy=true;$("send").disabled=true;$("prompt").value="";$("welcome").classList.add("hidden");$("messages").classList.remove("hidden");if(!currentChat){const {data,error}=await supabase.from("xyai_chats").insert({user_id:user.id,title:text.slice(0,56)}).select().single();if(error){toast("Tidak dapat membuat chat. Jalankan migration SQL.");busy=false;$("send").disabled=false;return}currentChat=data.id;chats.unshift(data)}await supabase.from("xyai_messages").insert({chat_id:currentChat,user_id:user.id,role:"user",content:text,model:selectedModel});addMessage("user",text);const target=addMessage("assistant","Sedang berpikir…");try{const {data:session}=await supabase.auth.getSession();const res=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.session.access_token},body:JSON.stringify({model:selectedModel,messages:[...Array.from($("messages").querySelectorAll(".message")).slice(-16).map(el=>({role:el.classList.contains("user")?"user":"assistant",content:el.querySelector(".content").textContent})).filter(m=>m.content!=="Sedang berpikir…")] })});const result=await res.json();if(!res.ok)throw new Error(result.error||"Permintaan gagal");const answer=result.choices?.[0]?.message?.content||result.output_text||"Model tidak mengembalikan teks.";target.textContent=answer;await supabase.from("xyai_messages").insert({chat_id:currentChat,user_id:user.id,role:"assistant",content:answer,model:selectedModel});await supabase.from("xyai_chats").update({updated_at:new Date().toISOString()}).eq("id",currentChat);await loadChats()}catch(e){target.textContent="Gagal: "+e.message;toast("Periksa konfigurasi API dan model.")}finally{busy=false;$("send").disabled=false;$("messages").scrollTop=$("messages").scrollHeight}}
-$("auth-form").addEventListener("submit",async e=>{e.preventDefault();$("auth-error").textContent="";const email=$("email").value,password=$("password").value;if(signup){const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:$("name").value}}});if(error)$("auth-error").textContent=error.message;else $("auth-error").textContent="Pendaftaran berhasil. Periksa email jika konfirmasi diaktifkan."}else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)$("auth-error").textContent=error.message}});
-$("auth-switch").onclick=()=>{signup=!signup;$("name-label").classList.toggle("hidden",!signup);$("auth-submit").textContent=signup?"Daftar":"Masuk";$("auth-switch-text").textContent=signup?"Sudah punya akun?":"Belum punya akun?";$("auth-switch").textContent=signup?"Masuk":"Daftar"};
+function authMessage(message,isError=false){$("auth-error").textContent=message;$("auth-error").classList.toggle("error",isError)}
+function fieldError(id,message){const input=$(id),out=$(id+"-error");if(input)input.setAttribute("aria-invalid",message?"true":"false");if(out)out.textContent=message||"";return !message}
+$("auth-form").addEventListener("submit",async e=>{
+ e.preventDefault();authMessage("");
+ const email=$("email").value.trim(),password=$("password").value;
+ let valid=true;
+ valid=fieldError("email-error",/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)?"":"Masukkan alamat email yang valid.")&&valid;
+ valid=fieldError("password-error",password.length>=8?"":"Password minimal 8 karakter.")&&valid;
+ if(signup){
+  valid=fieldError("name-error",$("name").value.trim()?"":"Nama wajib diisi.")&&valid;
+  valid=fieldError("confirm-error",$("confirm-password").value===password&&password?"":"Konfirmasi password tidak sama.")&&valid;
+ }
+ if(!valid)return;
+ const btn=$("auth-submit"),original=btn.textContent;btn.disabled=true;btn.textContent=signup?"Membuat akun…":"Memproses…";
+ try{
+  if(signup){
+   const {error}=await supabase.auth.signUp({email,password,options:{data:{full_name:$("name").value.trim()}}});
+   if(error)throw error;
+   authMessage("Pendaftaran berhasil. Periksa email untuk verifikasi jika konfirmasi email diaktifkan.");
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});
+   if(error)throw error;
+  }
+ }catch(error){authMessage(error.message||"Terjadi kesalahan. Coba lagi.",true)}
+ finally{btn.disabled=false;btn.textContent=original}
+});
+$("auth-switch").onclick=()=>{
+ signup=!signup;
+ $("name-label").classList.toggle("hidden",!signup);
+ $("confirm-label").classList.toggle("hidden",!signup);
+ $("auth-title").textContent=signup?"Buat akun baru":"Masuk ke akunmu";
+ $("auth-subtitle").textContent=signup?"Mulai menggunakan XY AI.":"Selamat datang kembali di XY AI.";
+ $("auth-submit").textContent=signup?"Buat akun":"Masuk";
+ $("password").autocomplete=signup?"new-password":"current-password";
+ $("auth-switch-text").textContent=signup?"Sudah punya akun?":"Belum punya akun?";
+ $("auth-switch").textContent=signup?"Masuk":"Daftar";
+ $("forgot-password").classList.toggle("hidden",signup);
+ $("confirm-password").value="";authMessage("");
+ document.querySelectorAll(".field-error").forEach(el=>el.textContent="");
+ document.querySelectorAll(".auth-field input").forEach(el=>el.removeAttribute("aria-invalid"));
+};
+document.querySelectorAll("[data-toggle]").forEach(button=>button.addEventListener("click",()=>{
+ const input=$(button.dataset.toggle),show=input.type==="password";input.type=show?"text":"password";
+ button.setAttribute("aria-label",show?"Sembunyikan password":"Tampilkan password");
+ button.innerHTML=show?'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 2l12 12M6.6 3.7A6.3 6.3 0 0 1 8 3.5C12.2 3.5 14.5 8 14.5 8a10 10 0 0 1-1.9 2.4M9.4 12.3A6.3 6.3 0 0 1 8 12.5C3.8 12.5 1.5 8 1.5 8a10 10 0 0 1 2-2.5"/></svg>':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 8S3.8 3.5 8 3.5 14.5 8 14.5 8 12.2 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></svg>';
+}));
+$("forgot-password").onclick=async()=>{
+ const email=$("email").value.trim();
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){authMessage("Masukkan email terlebih dahulu untuk menerima tautan reset password.",true);$("email").focus();return}
+ const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin});
+ authMessage(error?error.message:"Jika email terdaftar, tautan reset password akan dikirim ke kotak masukmu.",!!error);
+};
 $("google-login").onclick=()=>supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin}});
 $("logout").onclick=()=>supabase.auth.signOut();
 $("new-chat").onclick=()=>{currentChat=null;$("messages").innerHTML="";$("messages").classList.add("hidden");$("welcome").classList.remove("hidden");renderHistory();if(innerWidth<700)$("sidebar").classList.add("closed")};
