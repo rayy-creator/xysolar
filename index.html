@@ -3189,6 +3189,7 @@ const Auth={
     this.renderLock();
     const el=$('authBody'),me=this.sess;
     const ml=$('mi_login');if(ml)ml.classList.toggle('hide',!!me);
+    const ma=$('mi_admin');if(ma)ma.classList.toggle('hide',!(me&&me.role==='developer'));
     const rcR=$('rc_role');if(rcR){if(me){rcR.classList.remove('hide');rcR.innerHTML=icc(RI[me.role]||'user',RCOL[me.role]||'#64748b')+__ae(RU(me.role));}else{rcR.innerHTML=icc('user','#64748b')+'TAMU';rcR.classList.remove('hide');}}
     if(!el)return;
     if(!me){
@@ -3233,7 +3234,13 @@ const Auth={
   async doLogin(){
     const u=$('lg_u').value.trim(),p=$('lg_p').value,err=$('lg_err'),b=$('lg_go');
     err.textContent='';b.disabled=true;b.innerHTML='<div class="spin" style="width:20px;height:20px;border-width:3px"></div>Memeriksa...';
-    try{await this.login(u,p)}catch(e){err.textContent=e.message||'Gagal login.'}
+    try{
+      await this.login(u,p);
+      if(this.sess&&this.sess.role==='developer'){
+        const adminMenu=$('mi_admin');if(adminMenu)adminMenu.classList.remove('hide');
+        if(typeof Admin!=='undefined'&&Admin&&typeof Admin.open==='function')Admin.open();
+      }
+    }catch(e){err.textContent=e.message||'Gagal login.'}
     b.disabled=false;b.innerHTML='<svg class="ic"><use href="#i-bolt"/></svg>Masuk';
   },
   panelOpen:false,
