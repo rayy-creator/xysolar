@@ -3716,7 +3716,7 @@ const PM0=[{n:'DANA',v:'085821862460'},{n:'GoPay',v:'085821862460'}],PM=()=>Arra
 const PG=['home','tool','profile','login','admin','storan'];
 const Page={show(id){PG.forEach(k=>{const e=$(k);if(e)e.classList.toggle('hide',k!==id)});VIEW=id;scrollTo({top:0,behavior:'smooth'})}};
 ['admin','storan'].forEach(id=>{const s=document.createElement('section');s.id=id;s.className='hide';document.querySelector('main').insertBefore(s,document.querySelector('.foot'))});
-$('admin').innerHTML='<span class="back" onclick="home()">'+ic('back')+'Kembali</span><div class="card"><div class="ttl2">'+ic('shield')+'Menu Admin</div><div id="aPanel" class="apanel"></div></div>';
+$('admin').innerHTML='<span class="back" onclick="home()">'+ic('back')+'Kembali</span><div class="card"><div class="ttl2">'+ic('shield')+'Menu Admin</div><div id="adm_p" class="apanel"></div></div>';
 const Admin=window.Admin={on:false,open(){
   if(!Auth.sess||Auth.sess.role!=='developer')return;
   setMenu(false);const st=history.state&&history.state.v;
