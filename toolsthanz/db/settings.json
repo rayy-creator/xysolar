@@ -1,0 +1,37 @@
+{
+  "banner": "",
+  "icon": "",
+  "owner": {
+    "name": "Thanz",
+    "user": "thanz",
+    "role": "Learning Developer",
+    "desc": "Pengelola platform Xy Downloader.",
+    "plat": "PLATFORM OWNER & DEVELOPER",
+    "ver": "VERIFIED CREATOR",
+    "stack": [
+      ["JavaScript", "#f7df1e"],
+      ["TypeScript", "#3178c6"],
+      ["Node.js", "#3c873a"],
+      ["Python", "#3776ab"],
+      ["HTML", "#e34f26"],
+      ["CSS", "#1572b6"]
+    ],
+    "links": {
+      "wa": "",
+      "ig": "",
+      "tt": "",
+      "tg": "",
+      "mail": ""
+    }
+  },
+  "help": {
+    "wa": "6285821862460",
+    "ig": "",
+    "tt": "",
+    "tg": "crshrayy",
+    "mail": "",
+    "ch": "https://whatsapp.com/channel/0029Vb7GHqXAojYlBkKfw60Q",
+    "su": "",
+    "sl": "Support"
+  }
+}
