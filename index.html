@@ -2998,7 +2998,7 @@ Clr.init();$('av2').style.backgroundImage=`url(${BANNER})`;
    Cara isi: 1) buat base64 dari token GitHub lo, 2) balik urutannya (reverse),
    3) paste di _T. 4) base64 dari "username/repo" juga di-reverse, paste di _R.
    Contoh bikin: btoa('ghp_xxxx') lalu reverse hasilnya. */
-const _T='==Qa2Q1NJZXbGlUQWVEW0YjTPpHeOJTS3cGdSFURGZUS0d1TJB1St9mdRJWaKh1SykzV3NzZxJTNXV0d28VWXl1dKdFcXFVeGhEMB5ENMpESDFTMfRXYw9lY1hGdpdmOy9GdhVmcj1Se5Fmc'; /* ← WAJIB ISI: PAT GitHub (reversed base64, lihat komentar atas) */
+const _T=''; /* Token GitHub tidak disimpan di browser. */
 const _R='=IXYs92c5h3Ly9GdhVmcj1Se5Fmc'; /* repo lo sudah terisi (reversed base64) */
 const _B='==gbpFWb'; /* branch reversed-base64 default "main" (jangan diubah kecuali ganti branch) */
 const _d=s=>{try{return atob(s.split('').reverse().join(''))}catch(e){return''}};
