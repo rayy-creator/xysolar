@@ -936,8 +936,6 @@ main{margin-top:-24px!important}
 
   <div class="mi hide" id="mi_login" onclick="Auth.show()"><svg class="ic"><use href="#i-bolt"/></svg>Masuk<svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
   <div class="mi" onclick="openProfile()"><svg class="ic"><use href="#i-user"/></svg>Owner<svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
-  <div class="mi hide" id="mi_admin" onclick="Admin.open()"><svg class="ic"><use href="#i-shield"/></svg>Menu Admin<svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
-
   <div class="mi" id="mi_theme" onclick="acc('theme')"><svg class="ic"><use href="#i-sun"/></svg>Tema<svg class="ic ch"><use href="#i-chev"/></svg></div>
   <div class="mb" id="acc_theme">
     <div class="seg2">
@@ -945,6 +943,8 @@ main{margin-top:-24px!important}
       <button class="sg2" id="th_dark" onclick="setTheme('dark')"><svg class="ic"><use href="#i-moon"/></svg>Gelap</button>
     </div>
   </div>
+
+  <div class="mi hide" id="mi_admin" onclick="Admin.open()"><svg class="ic"><use href="#i-shield"/></svg>Menu Admin<svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
   <div class="mi" id="mi_clr" onclick="acc('clr')"><svg class="ic"><use href="#i-palette"/></svg>Warna<svg class="ic ch"><use href="#i-chev"/></svg></div>
   <div class="mb" id="acc_clr">
     <div class="clr-grid" id="clr_grid"></div>
@@ -3750,7 +3750,7 @@ Auth.setPP=async function(f,del){
 /* ---------- render akun saya + chip role ---------- */
 const r0=Auth.render.bind(Auth);
 Auth.render=function(){
-  r0();paint();const dv0=!!this.sess&&this.sess.role==='developer';$('mi_admin').classList.toggle('hide',!dv0);if(dv0){const ap=$('aPanel');if(ap)ap.remove()}
+  r0();paint();const dv0=!!this.sess&&this.sess.role==='developer';const adminMenu=$('mi_admin');if(adminMenu)adminMenu.classList.toggle('hide',!dv0);
   const me=this.sess,rc=$('rc_role');
   if(rc){const dv=!!me&&me.role==='developer';rc.classList.toggle('devgold',dv);if(dv)rc.innerHTML='<span class="crwn">'+ic('crown')+'<i class="sp s1"></i><i class="sp s2"></i></span>DEVELOPER<em class="shn"></em>'}
   if(!me)return;
