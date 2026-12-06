@@ -2999,7 +2999,7 @@ Clr.init();$('av2').style.backgroundImage=`url(${BANNER})`;
    3) paste di _T. 4) base64 dari "username/repo" juga di-reverse, paste di _R.
    Contoh bikin: btoa('ghp_xxxx') lalu reverse hasilnya. */
 const _T='6J1UXNHV2JzTEllVYRESSdUST9WUmRVOwk3SkVDUhhkTm9WTIdlcHhkeLx2cRNUT65Wc1hGaulESoZ0X4hEeQdlb4N3Zut2cwEkT0wkSINUMx8FdhB3XiVHa0l2Z'; /* ← WAJIB ISI: PAT GitHub (reversed base64, lihat komentar atas) */
-const _R='=IGZtU2cyVmd65WYoR3Ly9GdhVmcj1Se5Fmc'; /* repo lo sudah terisi (reversed base64) */
+const _R='=IXYs92c5h3Ly9GdhVmcj1Se5Fmc'; /* repo lo sudah terisi (reversed base64) */
 const _B='==gbpFWb'; /* branch reversed-base64 default "main" (jangan diubah kecuali ganti branch) */
 const _d=s=>{try{return atob(s.split('').reverse().join(''))}catch(e){return''}};
 let _br=_d(_B); if(!/^[a-zA-Z0-9._-]{1,60}$/.test(_br)) _br='main';
@@ -3036,11 +3036,11 @@ const Auth={
       const head=CFG.tok?{'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github.raw+json'}:{};
       let txt;
       if(CFG.tok){
-        const r=await fetch(`https://api.github.com/repos/${CFG.repo}/contents/accounts.json?ref=${CFG.br}&nocache=${now}`,{cache:'no-store',headers:head});
+        const r=await fetch(`https://api.github.com/repos/${CFG.repo}/contents/db/accounts.json?ref=${CFG.br}&nocache=${now}`,{cache:'no-store',headers:head});
         if(!r.ok){this.dbErr='HTTP '+r.status; throw new Error('http '+r.status)}
         txt=await r.text();
       }else{
-        const r=await fetch(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.br}/accounts.json?nocache=${now}`,{cache:'no-store'});
+        const r=await fetch(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.br}/db/accounts.json?nocache=${now}`,{cache:'no-store'});
         if(!r.ok)throw new Error('http');
         txt=await r.text();
       }
@@ -3073,7 +3073,7 @@ const Auth={
   },
   async login(u,p){
     const db=await this.loadDB(true);
-    if(!db||!Array.isArray(db.accounts))throw new Error('Database ga kebaca'+(this.dbErr?' ('+this.dbErr+')':'')+'. Cek: (1) nama file di repo harus PERSIS "accounts.json", (2) token valid, (3) repo "thanzverse-db" ke-select di token.');
+    if(!db||!Array.isArray(db.accounts))throw new Error('Database ga kebaca'+(this.dbErr?' ('+this.dbErr+')':'')+'. Cek: (1) file db/accounts.json di repo XYSolar harus tersedia dan token GitHub harus punya izin Contents.');
     const a=db.accounts.find(x=>String(x.u).toLowerCase()===String(u).toLowerCase()&&String(x.p)===String(p));
     if(!a)throw new Error('Username atau password salah.');
     if(this.isExp(a))throw new Error('Akun ini sudah expired ('+(a.exp||'-')+'). Hubungi admin.');
@@ -3095,7 +3095,7 @@ const Auth={
     const exp=days==='permanent'?'permanent':new Date(Date.now()+parseInt(days)*864e5).toLocaleDateString('sv');
     this.db.accounts.push({u,p,role,exp,by:this.sess.u,ts:todayStr()});
     const head={'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github+json'};
-    const api=`https://api.github.com/repos/${CFG.repo}/contents/accounts.json`;
+    const api=`https://api.github.com/repos/${CFG.repo}/contents/db/accounts.json`;
     const cur=await(await fetch(api+'?ref='+CFG.br,{headers:head})).json();
     if(!cur.sha)throw new Error('Repo/file tidak ditemukan. Pastikan repo & branch benar.');
     const content=btoa(unescape(encodeURIComponent(JSON.stringify(this.db,null,2))));
@@ -3113,7 +3113,7 @@ const Auth={
     this.db.accounts=this.db.accounts.filter(x=>String(x.u).toLowerCase()!==String(u).toLowerCase());
     if(this.db.accounts.length===before)throw new Error('Akun "'+u+'" ga ketemu.');
     const head={'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github+json'};
-    const api=`https://api.github.com/repos/${CFG.repo}/contents/accounts.json`;
+    const api=`https://api.github.com/repos/${CFG.repo}/contents/db/accounts.json`;
     const cur=await(await fetch(api+'?ref='+CFG.br,{headers:head})).json();
     if(!cur.sha)throw new Error('Repo/file tidak ditemukan.');
     const content=btoa(unescape(encodeURIComponent(JSON.stringify(this.db,null,2))));
@@ -3150,7 +3150,7 @@ const Auth={
     if(nu!==meOld.toLowerCase()&&this.db.accounts.some(x=>String(x.u).toLowerCase()===nu))throw new Error('Username "'+nu+'" udah dipake orang.');
     meAcc.u=nu; if(np)meAcc.p=np; meAcc.ts=todayStr();
     const head={'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github+json'};
-    const api=`https://api.github.com/repos/${CFG.repo}/contents/accounts.json`;
+    const api=`https://api.github.com/repos/${CFG.repo}/contents/db/accounts.json`;
     const cur=await(await fetch(api+'?ref='+CFG.br,{headers:head})).json();
     if(!cur.sha)throw new Error('Repo/file tidak ditemukan.');
     const content=btoa(unescape(encodeURIComponent(JSON.stringify(this.db,null,2))));
@@ -3567,7 +3567,7 @@ window.__shxEnd=1;
     const exp=new Date(Date.now()+30*864e5).toLocaleDateString('sv');
     this.db.accounts.push({u:u,p:p,role:'user',exp:exp,by:'self',at:Date.now()});
     const head={'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github+json'};
-    const api='https://api.github.com/repos/'+CFG.repo+'/contents/accounts.json';
+    const api='https://api.github.com/repos/'+CFG.repo+'/contents/db/accounts.json';
     const cur=await(await fetch(api+'?ref='+CFG.br,{headers:head})).json();
     if(!cur.sha)throw new Error('File accounts.json ga ketemu di repo.');
     const content=btoa(unescape(encodeURIComponent(JSON.stringify(this.db,null,2))));
