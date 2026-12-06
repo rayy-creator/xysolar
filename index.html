@@ -3033,20 +3033,12 @@ const Auth={
     if(this.db&&!force&&now-this.dbTs<3*60e3)return this.db;
     this.dbErr='';
     try{
-      const head=CFG.tok?{'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github.raw+json'}:{};
-      let txt;
-      if(CFG.tok){
-        const r=await fetch(`https://api.github.com/repos/${CFG.repo}/contents/db/accounts.json?ref=${CFG.br}&nocache=${now}`,{cache:'no-store',headers:head});
-        if(!r.ok){this.dbErr='HTTP '+r.status; throw new Error('http '+r.status)}
-        txt=await r.text();
-      }else{
-        const r=await fetch(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.br}/db/accounts.json?nocache=${now}`,{cache:'no-store'});
-        if(!r.ok)throw new Error('http');
-        txt=await r.text();
-      }
-      this.db=JSON.parse(txt);this.dbTs=now;
+      const r=await fetch(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.br}/db/accounts.json?nocache=${now}`,{cache:'no-store'});
+      if(!r.ok){this.dbErr='HTTP '+r.status;throw new Error('http '+r.status)}
+      this.db=await r.json();this.dbTs=now;
       LS.set('shx_db',JSON.stringify({t:now,d:this.db}));
     }catch(e){
+      this.dbErr=this.dbErr||String(e.message||e);
       try{const c=JSON.parse(LS.get('shx_db','null'));if(c&&c.d){this.db=c.d;this.dbTs=c.t}}catch(_){}
     }
     return this.db;
