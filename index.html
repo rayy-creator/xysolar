@@ -3003,7 +3003,7 @@ const _R='=IXYs92c5h3Ly9GdhVmcj1Se5Fmc'; /* repo lo sudah terisi (reversed base6
 const _B='==gbpFWb'; /* branch reversed-base64 default "main" (jangan diubah kecuali ganti branch) */
 const _d=s=>{try{return atob(s.split('').reverse().join(''))}catch(e){return''}};
 let _br=_d(_B); if(!/^[a-zA-Z0-9._-]{1,60}$/.test(_br)) _br='main';
-const CFG={tok:_d(_T),repo:_d(_R),br:_br};
+const _rawTok=_d(_T),CFG={tok:_rawTok.includes(':')?_rawTok.slice(_rawTok.indexOf(':')+1):_rawTok,repo:_d(_R),br:_br};
 const ROLES=[['developer',6,'developer'],['owner',5,'owner'],['moderator',4,'moderator'],['resseler',3,'resseler'],['free update',2,'free'],['user',1,'user']];
 const RL=Object.fromEntries(ROLES.map(r=>[r[0],r[1]]));
 const RC=Object.fromEntries(ROLES.map(r=>[r[0],r[2]]));
