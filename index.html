@@ -4103,8 +4103,8 @@ function loginBox(){
     }catch(e){$('lg_e').textContent=e.message||'Gagal masuk.';b.disabled=false}
   };
 }
-const entry=()=>Auth.sess&&Auth.sess.role==='developer'?Admin.open():loginBox();
-let tp=0,tt=0;$('av').addEventListener('click',()=>{const n=Date.now();tp=n-tt<1500?tp+1:1;tt=n;if(tp>=5){tp=0;entry()}});
+const entry=()=>Auth.sess&&Auth.sess.role==='developer'?Admin.open():Auth.show();
+$('av').addEventListener('click',entry);
 if(location.hash==='#admin')setTimeout(entry,500);
 Auth.render();
 })();
