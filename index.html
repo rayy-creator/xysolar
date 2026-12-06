@@ -309,7 +309,7 @@ main{padding:0 16px;margin-top:-46px;position:relative}
 
 .hero{padding:8px;transition:transform .15s ease-out}
 .shot{position:relative;border-radius:15px;overflow:hidden;aspect-ratio:21/8;background:var(--shotbg)}
-.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot img,.shot video{width:100%;height:100%;object-fit:cover;display:block}
 .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#0b0c0f8c);pointer-events:none}
 .ttl{position:absolute;z-index:1;left:12px;bottom:12px;background:#0b0c0f80;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-weight:700;font-size:13.5px;padding:7px 13px;border:1px solid #ffffff26;border-radius:11px}
 
@@ -3690,7 +3690,7 @@ async function commit(file,def,mut,msg){
   throw new Error('Database lagi sibuk, coba lagi.');
 }
 const acc=async(mut,msg)=>{
-  const d=await commit('accounts.json',()=>{throw new Error('accounts.json ga ketemu di repo.')},d=>{if(!Array.isArray(d.accounts))throw new Error('Format accounts.json salah.');mut(d)},msg);
+  const d=await commit('db/accounts.json',()=>{throw new Error('db/accounts.json ga ketemu di repo.')},d=>{if(!Array.isArray(d.accounts))throw new Error('Format accounts.json salah.');mut(d)},msg);
   Auth.db=d;Auth.dbTs=Date.now();LS.set('shx_db',JSON.stringify({t:Date.now(),d}));return d;
 };
 /* gambar: h>0 = crop tengah & penuhi bingkai (besar di-crop, kecil di-zoom). h=0 = cuma perkecil (bukti tf) */
@@ -3706,7 +3706,11 @@ async function img2(f,w,h,q){
 }
 /* ---------- banner & ikon (terlihat semua orang, termasuk tamu) ---------- */
 function paint(){
-  const bn=$('bn');if(bn){bn.style.display='';bn.src=BANNER}
+  let bn=$('bn');
+  const isVideo=SET.bannerType==='video'||/\.mp4(?:[?#]|$)/i.test(String(BANNER||''));
+  if(bn&&isVideo&&bn.tagName!=='VIDEO'){const v=document.createElement('video');v.id='bn';v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('preload','metadata');v.className=bn.className;bn.replaceWith(v);bn=v;}
+  else if(bn&&!isVideo&&bn.tagName!=='IMG'){const im=document.createElement('img');im.id='bn';im.alt='Banner';im.className=bn.className;bn.replaceWith(im);bn=im;}
+  if(bn){bn.style.display='';bn.src=BANNER;if(isVideo)bn.play().catch(()=>{});}
   window.SHX_ICON=ICON;$('av').style.backgroundImage='url('+ICON+')';
   const s=Auth.sess,p=s&&Auth.pp(s.u);$('av2').style.backgroundImage='url('+(p||ICON)+')';
 }
@@ -3731,7 +3735,7 @@ Auth.show=function(){hidePg();sw1()};
 window.home=function(){const v=history.state&&history.state.v;if(v==='tool'||v==='profile'||v==='admin')history.back();else showHome()};
 try{applySet(JSON.parse(LS.get('shx_set','{}')))}catch(e){}
 async function loadSet(){try{
-  const t=Date.now(),r=CFG.tok?await fetch(API('settings.json')+'?ref='+CFG.br+'&t='+t,{cache:'no-store',headers:{'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github.raw+json'}}):await fetch('https://raw.githubusercontent.com/'+CFG.repo+'/'+CFG.br+'/settings.json?t='+t,{cache:'no-store'});
+  const t=Date.now(),r=CFG.tok?await fetch(API('db/settings.json')+'?ref='+CFG.br+'&t='+t,{cache:'no-store',headers:{'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github.raw+json'}}):await fetch('https://raw.githubusercontent.com/'+CFG.repo+'/'+CFG.br+'/db/settings.json?t='+t,{cache:'no-store'});
   if(!r.ok)return;const j=JSON.parse(await r.text());LS.set('shx_set',JSON.stringify(j));applySet(j);
 }catch(e){}}
 loadSet();document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadSet()});
@@ -3923,20 +3927,36 @@ Auth.reqNo=async function(id){
 };
 /* ---------- tab tampilan: banner + info pembayaran ---------- */
 Auth.viewUI=function(){
-  const blk=(k,t,c,cls,h)=>'<div class="fl" style="margin-top:12px">'+t+'</div><div class="'+cls+'" style="background-image:url('+c+')"></div><div class="form-hint" style="margin:0 0 10px">'+h+'</div><label class="pick">'+ic('image')+'<span>Pilih '+k+' baru</span><input type="file" accept="image/*" hidden onchange="Auth.setImg(\''+k+'\',this.files[0]);this.value=\'\'"></label><div class="edb" style="margin-top:10px"><button class="btn" onclick="Auth.setImg(\''+k+'\',null,1)">'+ic('back')+'Kembalikan default</button></div>';
+  const blk=(k,t,c,cls,h)=>'<div class="fl" style="margin-top:12px">'+t+'</div><div class="'+cls+'" style="background-image:url('+c+')"></div><div class="form-hint" style="margin:0 0 10px">'+h+'</div><label class="pick">'+ic('image')+'<span>Pilih '+k+' baru</span><input type="file" accept="image/*,video/mp4" hidden onchange="Auth.setImg(\''+k+'\',this.files[0]);this.value=\'\'"></label><div class="edb" style="margin-top:10px"><button class="btn" onclick="Auth.setImg(\''+k+'\',null,1)">'+ic('back')+'Kembalikan default</button></div>';
   $('dp_b').innerHTML='<div class="form-hint" style="margin:12px 0 0">Gambar kebesaran otomatis di-crop, gambar kekecilan otomatis memenuhi bingkai.</div>'
   +blk('banner','Banner dashboard',BANNER,'bnp','Tampil di semua akun dan tamu.')+blk('icon','Icon dashboard',ICON,'icp','Icon kecil di header dashboard.')
   +'<div class="hint" id="bn_err" style="color:var(--red)"></div><div class="form-hint" id="bn_ok" style="color:var(--green);font-weight:700"></div>';
 };
+async function uploadMediaAsset(path,f){
+  if(!CFG.tok)throw new Error('Token server belum terpasang.');
+  const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>no(new Error('File tidak terbaca.'));r.readAsDataURL(f)});
+  const w=await fetch(API(path),{method:'PUT',headers:H(),body:JSON.stringify({message:'upload XYSolar media',content:b64,branch:CFG.br})});
+  if(!w.ok){const j=await w.json().catch(()=>({}));throw new Error('Upload media gagal: '+(j.message||w.status))}
+  return 'https://raw.githubusercontent.com/'+CFG.repo+'/'+CFG.br+'/'+path+'?v='+Date.now();
+}
 Auth.setImg=async function(k,f,reset){
   $('bn_err').textContent='';$('bn_ok').textContent='';
   try{
-    await Notif.verifyDev();
-    const d=reset?'':await(k==='icon'?img2(f,256,256,.86):img2(f,1400,533,.82));
-    await commit('settings.json',()=>({}),s=>{s[k]=d},k);
-    SET[k]=d;LS.set('shx_set',JSON.stringify(SET));applySet(SET);
-    this.viewUI();$('bn_ok').textContent='✓ '+(k==='icon'?'Icon':'Banner')+' diperbarui untuk semua pengguna.';
-  }catch(x){$('bn_err').textContent=x.message||'Gagal ganti gambar.'}
+    await Notif.verifyDev();let d='',type='';
+    if(!reset){
+      if(!f)throw new Error('Pilih file terlebih dahulu.');
+      if(f.size>50*1048576)throw new Error('Ukuran maksimal 50 MB.');
+      if(k==='banner'&&f.type==='video/mp4')type='video';
+      else if(!f.type.startsWith('image/'))throw new Error(k==='banner'?'Banner harus JPG, PNG, WEBP, atau MP4.':'Icon harus berupa gambar.');
+      else type='image';
+      const ext=(String(f.name).split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+      const path='media/xysolar-'+k+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7)+'.'+(type==='video'?'mp4':ext);
+      $('bn_ok').textContent='Mengunggah file asli...';d=await uploadMediaAsset(path,f);
+    }
+    await commit('db/settings.json',()=>({}),s=>{s[k]=d;if(k==='banner')s.bannerType=type},k);
+    SET[k]=d;if(k==='banner')SET.bannerType=type;LS.set('shx_set',JSON.stringify(SET));applySet(SET);
+    this.viewUI();$('bn_ok').textContent='✓ '+(k==='icon'?'Icon':'Banner')+' tersimpan untuk semua pengunjung.';
+  }catch(x){$('bn_err').textContent=x.message||'Gagal ganti media.'}
 };
 Auth.viewPay=function(){
   if(!this.pm)this.pm=PM().map(x=>({n:x.n,v:x.v}));
