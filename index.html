@@ -3032,16 +3032,45 @@ const Auth={
     const now=Date.now();
     if(this.db&&!force&&now-this.dbTs<3*60e3)return this.db;
     this.dbErr='';
+    const parseDB=async response=>{
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      const data=await response.json();
+      if(!data||!Array.isArray(data.accounts))throw new Error('Format db/accounts.json tidak valid');
+      return data;
+    };
     try{
-      const r=await fetch(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.br}/db/accounts.json?nocache=${now}`,{cache:'no-store'});
-      if(!r.ok){this.dbErr='HTTP '+r.status;throw new Error('http '+r.status)}
-      this.db=await r.json();this.dbTs=now;
+      /* Sumber utama: GitHub Contents API publik, tanpa token untuk membaca repo public. */
+      const api='https://api.github.com/repos/'+CFG.repo+'/contents/db/accounts.json?ref='+encodeURIComponent(CFG.br)+'&nocache='+now;
+      try{
+        const response=await fetch(api,{cache:'no-store',headers:{'Accept':'application/vnd.github+json'}});
+        if(!response.ok)throw new Error('GitHub API HTTP '+response.status);
+        const file=await response.json();
+        if(!file||!file.content)throw new Error('Isi file akun kosong');
+        const binary=atob(String(file.content).replace(/\\s/g,''));
+        const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+        const data=JSON.parse(new TextDecoder().decode(bytes));
+        if(!data||!Array.isArray(data.accounts))throw new Error('Format database akun tidak valid');
+        this.db=data;
+      }catch(apiError){
+        /* Cadangan: raw.githubusercontent.com */
+        const response=await fetch('https://raw.githubusercontent.com/'+CFG.repo+'/'+CFG.br+'/db/accounts.json?nocache='+now,{cache:'no-store'});
+        this.db=await parseDB(response);
+      }
+      this.dbTs=now;
       LS.set('shx_db',JSON.stringify({t:now,d:this.db}));
-    }catch(e){
-      this.dbErr=this.dbErr||String(e.message||e);
-      try{const c=JSON.parse(LS.get('shx_db','null'));if(c&&c.d){this.db=c.d;this.dbTs=c.t}}catch(_){}
+      return this.db;
+    }catch(error){
+      this.dbErr=String(error.message||error);
+      /* Cache hanya dipakai sebagai cadangan saat jaringan gagal. */
+      try{
+        const cached=JSON.parse(LS.get('shx_db','null'));
+        if(cached&&cached.d&&Array.isArray(cached.d.accounts)){
+          this.db=cached.d;
+          this.dbTs=cached.t||0;
+        }
+      }catch(_){}
+      return this.db;
     }
-    return this.db;
   },
   dayKey(){return 'shx_day_'+todayStr()},
   used(){return parseInt(LS.get(this.dayKey(),'0'))||0},
