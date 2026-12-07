@@ -1,9 +1,0 @@
-name = "xy-downloader"
-main = "worker-downloader.js"
-compatibility_date = "2026-01-01"
-
-# Set secret secara terpisah:
-# npx wrangler secret put APIKEY
-# Opsional:
-# [vars]
-# ALLOW_ORIGIN = "https://xydown.vercel.app"
