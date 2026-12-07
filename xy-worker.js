@@ -1,0 +1,170 @@
+ /**
+ * Xy Downloader - Cloudflare Worker (satu Worker untuk semuanya)
+ *
+ *  GET  /?t=tiktok&url=LINK         downloader (tiktok|instagram|pinterest|spotify|youtube)
+ *  POST /auth/login  {u,p}          login admin -> {u,token,exp} (token berlaku 7 hari)
+ *  GET  /auth/me                    cek token (Authorization: Bearer ...)
+ *  GET  /settings                   pengaturan publik (banner, icon, owner, bantuan, support)
+ *  PUT  /admin/settings             simpan pengaturan (admin)
+ *  PUT  /admin/video                upload video banner owner mp4 maks 50 MB (admin)
+ *  GET  /media/owner-banner.mp4     putar video banner (publik, streaming)
+ *
+ *  Secret/Variables : APIKEY, ADMIN_USER, ADMIN_PASS, (opsional) SESSION_SECRET, ALLOW_ORIGIN
+ *  Link API per platform (opsional, ganti kapan saja tanpa edit kode):
+ *     API_TIKTOK, API_INSTAGRAM, API_PINTEREST, API_SPOTIFY, API_YOUTUBE   = alamat endpoint lengkap (https://...)
+ *     KEY_TIKTOK, KEY_INSTAGRAM, ...                                       = key khusus platform itu (kalau beda dari APIKEY)
+ *  Bindings         : DB  = KV namespace (wajib untuk settings)   MEDIA = R2 bucket (untuk video)
+ */
+const UP = 'https://api.jerexd.my.id/api/downloader/';
+const EP = {
+  tiktok:    { p: 'tiktok',               h: /(^|\.)tiktok\.com$/ },
+  instagram: { p: 'instagram',            h: /(^|\.)(instagram\.com|instagr\.am)$/ },
+  pinterest: { p: 'pinterest-downloader', h: /(^|\.)(pinterest\.[a-z.]+|pin\.it)$/ },
+  spotify:   { p: 'spotify',              h: /(^|\.)(spotify\.com|spotify\.link)$/ },
+  youtube:   { p: 'youtube',              h: /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/ },
+};
+const endpoint = (env, t) => env['API_' + t.toUpperCase()] && /^https:\/\//.test(env['API_' + t.toUpperCase()]) ? env['API_' + t.toUpperCase()] : UP + EP[t].p;
+const ALIAS = { 'pinterest-downloader': 'pinterest', ig: 'instagram', tt: 'tiktok', yt: 'youtube', sp: 'spotify' };
+const MAX_VIDEO = 50 * 1048576, MAX_SETTINGS = 3 * 1048576, WEEK = 7 * 864e5;
+const te = new TextEncoder(), td = new TextDecoder();
+// Login admin: isi secret ADMIN_USER / ADMIN_PASS di Cloudflare (disarankan). Kalau kosong, dipakai bawaan ini - GANTI.
+const AU = (env) => String(env.ADMIN_USER || 'rayy').trim(), AP = (env) => String(env.ADMIN_PASS || '1029384756');
+
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ub64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const hmacKey = (env) => crypto.subtle.importKey('raw', te.encode((env.SESSION_SECRET || '') + '|' + AU(env) + '|' + AP(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+async function signToken(env, u) {
+  const p = b64u(te.encode(JSON.stringify({ u, exp: Date.now() + WEEK })));
+  return p + '.' + b64u(await crypto.subtle.sign('HMAC', await hmacKey(env), te.encode(p)));
+}
+const expOf = (tok) => { try { return JSON.parse(td.decode(ub64u(tok.split('.')[0]))).exp; } catch { return 0; } };
+async function readToken(env, req) {
+  const t = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const [p, s] = t.split('.');
+  if (!p || !s) return null;
+  try {
+    if (!(await crypto.subtle.verify('HMAC', await hmacKey(env), ub64u(s), te.encode(p)))) return null;
+    const o = JSON.parse(td.decode(ub64u(p)));
+    return o.exp > Date.now() ? o : null;
+  } catch { return null; }
+}
+async function same(a, b) { // perbandingan waktu-konstan
+  const [x, y] = await Promise.all([crypto.subtle.digest('SHA-256', te.encode(a)), crypto.subtle.digest('SHA-256', te.encode(b))]);
+  const A = new Uint8Array(x), B = new Uint8Array(y); let d = 0;
+  for (let i = 0; i < A.length; i++) d |= A[i] ^ B[i];
+  return d === 0;
+}
+
+export default {
+  async fetch(req, env) {
+    const cors = {
+      'Access-Control-Allow-Origin': env.ALLOW_ORIGIN || '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Max-Age': '86400',
+      Vary: 'Origin',
+    };
+    const json = (o, status = 200, extra = {}) =>
+      new Response(JSON.stringify(o), { status, headers: { ...cors, 'content-type': 'application/json; charset=utf-8', ...extra } });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+    const u = new URL(req.url);
+    const path = u.pathname.replace(/\/+$/, '') || '/';
+    const admin = () => readToken(env, req);
+
+    /* ---------- login ---------- */
+    if ((path === '/auth/login' || path === '/login') && req.method === 'POST') {
+      const ip = req.headers.get('CF-Connecting-IP') || 'x', fk = 'fail:' + ip;
+      const fails = env.DB ? +(await env.DB.get(fk)) || 0 : 0;
+      if (fails >= 8) return json({ ok: false, error: 'Terlalu banyak percobaan. Coba lagi 10 menit lagi.' }, 429);
+      let b = {};
+      try { b = await req.json(); } catch {}
+      const ok = (await same(String(b.u || '').trim().toLowerCase(), AU(env).toLowerCase())) & (await same(String(b.p || ''), AP(env)));
+      if (!ok) {
+        if (env.DB) await env.DB.put(fk, String(fails + 1), { expirationTtl: 600 });
+        return json({ ok: false, error: 'Username atau password salah.' }, 401);
+      }
+      if (env.DB && fails) await env.DB.delete(fk);
+      const token = await signToken(env, AU(env));
+      return json({ ok: true, u: AU(env), token, exp: expOf(token) });
+    }
+    if (path === '/auth/me' || path === '/whoami') {
+      const t = await admin();
+      return t ? json({ ok: true, u: t.u }) : json({ ok: false, error: 'Sesi habis, masuk lagi.' }, 401);
+    }
+
+    /* ---------- settings ---------- */
+    if (path === '/settings') {
+      if (req.method === 'GET') {
+        const v = env.DB ? await env.DB.get('settings') : null;
+        return new Response(v || '{}', { headers: { ...cors, 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=15' } });
+      }
+    }
+    if (path === '/admin/settings' || (path === '/settings' && req.method === 'POST')) {
+      if (req.method === 'PUT' || req.method === 'POST') {
+        if (!(await admin())) return json({ ok: false, error: 'Sesi habis, masuk lagi.' }, 401);
+        if (!env.DB) return json({ ok: false, error: 'KV "DB" belum dipasang di Worker (Settings > Bindings).' }, 500);
+        const text = await req.text();
+        if (text.length > MAX_SETTINGS) return json({ ok: false, error: 'Data terlalu besar.' }, 413);
+        let o; try { o = JSON.parse(text); } catch { o = null; }
+        if (!o || typeof o !== 'object' || Array.isArray(o)) return json({ ok: false, error: 'Format data salah.' }, 400);
+        await env.DB.put('settings', text);
+        return json({ ok: true });
+      }
+    }
+
+    /* ---------- video banner owner ---------- */
+    if (path === '/admin/video' || path === '/media/owner-banner' || path === '/media/owner-banner.mp4') {
+      if (!env.MEDIA) return json({ ok: false, error: 'R2 bucket "MEDIA" belum dipasang di Worker.' }, 500);
+      if (req.method === 'PUT') {
+        if (!(await admin())) return json({ ok: false, error: 'Sesi habis, masuk lagi.' }, 401);
+        const len = +req.headers.get('content-length') || 0;
+        if (!len) return json({ ok: false, error: 'Ukuran file tidak terbaca.' }, 411);
+        if (len > MAX_VIDEO) return json({ ok: false, error: 'Video maksimal 50 MB.' }, 413);
+        await env.MEDIA.put('owner-banner.mp4', req.body, { httpMetadata: { contentType: 'video/mp4' } });
+        return json({ ok: true });
+      }
+      if (req.method === 'GET') {
+        const o = await env.MEDIA.get('owner-banner.mp4', { range: req.headers });
+        if (!o) return json({ ok: false, error: 'Belum ada video.' }, 404);
+        const h = new Headers(cors);
+        o.writeHttpMetadata(h);
+        h.set('etag', o.httpEtag); h.set('Accept-Ranges', 'bytes'); h.set('Cache-Control', 'public, max-age=3600');
+        if (o.range) {
+          h.set('Content-Range', `bytes ${o.range.offset}-${o.range.offset + o.range.length - 1}/${o.size}`);
+          h.set('Content-Length', String(o.range.length));
+          return new Response(o.body, { status: 206, headers: h });
+        }
+        h.set('Content-Length', String(o.size));
+        return new Response(o.body, { headers: h });
+      }
+    }
+
+    /* ---------- downloader ---------- */
+    if (req.method !== 'GET') return json({ ok: false, error: 'Method tidak didukung' }, 405);
+    let t = (u.searchParams.get('t') || u.pathname.replace(/^\/+/, '').split('/')[0] || '').toLowerCase();
+    t = ALIAS[t] || t;
+    if (!t) return json({ ok: true, name: 'xy-downloader-worker', endpoints: Object.fromEntries(Object.keys(EP).map((k) => [k, endpoint(env, k)])) });
+    const e = EP[t];
+    if (!e) return json({ ok: false, error: 'Jenis tidak dikenal: ' + t, endpoints: Object.keys(EP) }, 404);
+    const key = env['KEY_' + t.toUpperCase()] || env.APIKEY;
+    if (!key) return json({ ok: false, error: 'APIKEY belum diset di Worker.' }, 500);
+    const link = (u.searchParams.get('url') || '').trim();
+    let host = '';
+    try { const x = new URL(link); if (!/^https?:$/.test(x.protocol)) throw 0; host = x.hostname.toLowerCase(); }
+    catch { return json({ ok: false, error: 'Parameter url wajib berupa link http/https yang valid.' }, 400); }
+    if (!e.h.test(host)) return json({ ok: false, error: 'Link tidak cocok untuk ' + t + '.' }, 400);
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 25000);
+    try {
+      const base = endpoint(env, t);
+      const r = await fetch(base + (base.includes('?') ? '&' : '?') + 'apikey=' + encodeURIComponent(key) + '&url=' + encodeURIComponent(link), {
+        signal: ctrl.signal, headers: { Accept: 'application/json', 'User-Agent': 'xy-downloader-worker' }, cf: { cacheTtl: 60, cacheEverything: true },
+      });
+      const body = (await r.text()).split(key).join('***');
+      try { JSON.parse(body); } catch { return json({ ok: false, error: 'Respons API bukan JSON', status: r.status }, 502); }
+      return new Response(body, { status: r.status, headers: { ...cors, 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' } });
+    } catch (err) {
+      return json({ ok: false, error: err && err.name === 'AbortError' ? 'API terlalu lama merespons (timeout).' : 'Gagal menghubungi API.' }, 504);
+    } finally { clearTimeout(timer); }
+  },
+};
