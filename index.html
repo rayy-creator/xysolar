@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#181b22">
-<script>try{if(localStorage.getItem('shx_theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}
+<script>try{const t=localStorage.getItem('shx_theme')||'auto';const d=t==='auto'?matchMedia('(prefers-color-scheme: dark)').matches:t==='dark';document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){}
 /* ============ ROXY AI (chatai + vision galeri, riwayat maks 3) ============ */
 const SHIROXY_RELAY='https://shiro-ai.44-callme-kyy.workers.dev';
 const SHX={hist:[],file:null,fileUrl:'',model:'gemini',mode:'bebas',busy:false,view:'normal'};
@@ -292,7 +292,7 @@ window.SHXC=(function(){
 --errbg:#2a1519;--arbg:#f1f1ee;--arfg:#0a0b0e;--btnd:#14a394;--btnds:#0000;--hg1:#1f2a2b;--hg2:#0b0c0f;--inset:#00000030;--spin:#2a2d36;--shotbg:#1b1e25;
 --sh:0 1px 2px #0006,0 12px 28px -14px #000a;--sh2:0 2px 4px #0006,0 18px 36px -14px #000c;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--bg)!important;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .app{max-width:480px;margin:auto}
 .ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hide{display:none}
@@ -818,62 +818,6 @@ input[type=color]{width:46px;height:44px;border:2px solid var(--line);border-rad
 #chips{display:none!important}
 .ob-ch{display:inline-flex;align-items:center;gap:7px}
 .ob-ch .ti,.ob-ch .ic{width:18px;height:18px;flex:none}
-/* ===== tema langit: siang = awan + pemandangan, malam = bintang (tanpa bulan) ===== */
-html{background:var(--bg)}body{background:transparent!important}
-#skybg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--m:#9cc4e6;--h3:#b9dfc9;--h2:#92cda8;--h1:#6fbb8e;background:linear-gradient(180deg,#4a9be8 0%,#86c5f6 42%,#c9e7fb 76%,#eef7ff 100%)}
-:root[data-theme="dark"] #skybg{--m:#10204a;--h3:#0c1836;--h2:#09112b;--h1:#060b1d;background:radial-gradient(ellipse 90% 45% at 72% 0%,#2b428c66,transparent 70%),linear-gradient(180deg,#040712 0%,#091330 55%,#15305f 100%)}
-.sk-cl{position:absolute;inset:0 -30% 38% -30%;opacity:.95;background:radial-gradient(ellipse 150px 46px at 18% 20%,#fff 0,#fffd 45%,transparent 72%),radial-gradient(ellipse 110px 36px at 30% 25%,#fff 0,#fff9 50%,transparent 75%),radial-gradient(ellipse 170px 52px at 72% 12%,#fff 0,#fffd 45%,transparent 72%),radial-gradient(ellipse 120px 38px at 84% 18%,#fff 0,#fff9 50%,transparent 75%),radial-gradient(ellipse 140px 42px at 50% 44%,#fff9 0,#fff6 50%,transparent 75%);animation:skd 90s linear infinite alternate}
-.sk-cl.c2{inset:12% -30% 24% -30%;opacity:.6;animation-name:skd2;animation-duration:140s}
-@keyframes skd{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
-@keyframes skd2{from{transform:translateX(5%) scale(.8)}to{transform:translateX(-5%) scale(.8)}}
-:root[data-theme="dark"] .sk-cl{display:none}
-.sk-st{display:none;position:absolute;inset:0;-webkit-mask-image:linear-gradient(#000 55%,transparent 92%);mask-image:linear-gradient(#000 55%,transparent 92%);background-size:211px 197px;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 140px,#fff9,transparent),radial-gradient(1.2px 1.2px at 150px 60px,#fff,transparent),radial-gradient(1px 1px at 60px 90px,#fffc,transparent),radial-gradient(1px 1px at 180px 170px,#fff,transparent),radial-gradient(1px 1px at 120px 20px,#fff8,transparent),radial-gradient(1.2px 1.2px at 35px 175px,#fff,transparent)}
-.sk-st.s2{background-size:337px 283px;background-image:radial-gradient(1.8px 1.8px at 40px 60px,#fff,transparent),radial-gradient(1.5px 1.5px at 200px 120px,#cfe0ff,transparent),radial-gradient(2px 2px at 120px 220px,#fff,transparent),radial-gradient(1.5px 1.5px at 280px 40px,#fff,transparent),radial-gradient(1.6px 1.6px at 250px 250px,#ffe9c9,transparent);animation:sktw 4s ease-in-out infinite alternate}
-@keyframes sktw{from{opacity:.3}to{opacity:1}}
-:root[data-theme="dark"] .sk-st{display:block}
-.sk-hill{position:absolute;left:0;bottom:0;width:100%;height:30vh;min-height:140px;max-height:300px}
-.sk-hill .h4{fill:var(--m)}.sk-hill .h3{fill:var(--h3)}.sk-hill .h2{fill:var(--h2)}.sk-hill .h1{fill:var(--h1)}
-@media(prefers-reduced-motion:reduce){.sk-cl,.sk-st{animation:none}}
-.sk-cl{background:radial-gradient(ellipse 210px 60px at 16% 16%,#fff 0,#fffe 50%,transparent 75%),radial-gradient(ellipse 150px 46px at 30% 21%,#fff 0,#fffc 55%,transparent 78%),radial-gradient(ellipse 240px 64px at 76% 10%,#fff 0,#fffe 50%,transparent 75%),radial-gradient(ellipse 160px 50px at 88% 16%,#fff 0,#fffc 55%,transparent 78%),radial-gradient(ellipse 200px 56px at 48% 40%,#fffd 0,#fff8 55%,transparent 78%),radial-gradient(ellipse 170px 48px at 10% 52%,#fffb 0,#fff7 55%,transparent 78%)}
-.sk-st{background-size:211px 197px;background-image:radial-gradient(circle at 20px 30px,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 90px 140px,#fffb 0 .9px,transparent 1.6px),radial-gradient(circle at 150px 60px,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 60px 90px,#fffd 0 1px,transparent 1.7px),radial-gradient(circle at 180px 170px,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 120px 20px,#fffa 0 .9px,transparent 1.6px),radial-gradient(circle at 35px 175px,#fff 0 1.2px,transparent 2px)}
-.sk-st.s2{background-size:337px 283px;background-image:radial-gradient(circle at 40px 60px,#fff 0 1.6px,transparent 3px),radial-gradient(circle at 200px 120px,#cfe0ff 0 1.4px,transparent 2.8px),radial-gradient(circle at 120px 220px,#fff 0 1.8px,transparent 3.2px),radial-gradient(circle at 280px 40px,#fff 0 1.4px,transparent 2.8px),radial-gradient(circle at 250px 250px,#ffe9c9 0 1.5px,transparent 3px)}
-:root[data-accent="default"] :is(.card,.tool){background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-/* header tanpa blok hitam */
-.hd{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--ink)!important;padding-bottom:40px!important}
-main{margin-top:-24px!important}
-.hd .av{border-color:var(--line)}
-.hd .pill,.hd .mbtn{background:color-mix(in srgb,var(--card) 80%,transparent)!important;border:1px solid var(--line)!important;color:var(--ink)!important}
-/* daratan */
-#skybg{--sn:#f4f9ff;--ma:#a9c9e8;--mb:#c9def2;--mist:#fff;--a3:#a8dcbc;--b3:#8bcba6;--a2:#86cd9f;--b2:#62b684;--a1:#5db77f;--b1:#3d9a62;--t2:#3f9a68;--t1:#2b7d4d}
-:root[data-theme="dark"] #skybg{--sn:#4a5f9c;--ma:#1c2e63;--mb:#0f1b40;--mist:#4a63b0;--a3:#12214a;--b3:#0c1736;--a2:#0c1836;--b2:#08112a;--a1:#070f26;--b1:#04091a;--t2:#050b1f;--t1:#03060f}
-.sk-hill{height:34vh;min-height:170px;max-height:340px}
-@media(min-width:700px){.sk-hill{height:30vw;max-height:46vh}}
-/* awan malam: tipis, lembut, kena cahaya bintang */
-:root[data-theme="dark"] .sk-cl{display:block;opacity:1;background:radial-gradient(ellipse 280px 36px at 20% 14%,#8ea3e63d,transparent 72%),radial-gradient(ellipse 200px 26px at 33% 19%,#a9bbf034,transparent 74%),radial-gradient(ellipse 320px 40px at 74% 10%,#8ea3e642,transparent 72%),radial-gradient(ellipse 210px 28px at 86% 17%,#a9bbf02e,transparent 74%),radial-gradient(ellipse 300px 38px at 46% 33%,#7f95de33,transparent 72%),radial-gradient(ellipse 230px 30px at 12% 47%,#8ea3e626,transparent 74%),radial-gradient(ellipse 260px 34px at 80% 52%,#7f95de26,transparent 74%)}
-:root[data-theme="dark"] .sk-cl.c2{opacity:.75}
-.foot{display:block;width:fit-content;max-width:calc(100% - 32px);margin:18px auto 28px!important;padding:7px 16px;border-radius:99px;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-
-/* ===== langit real-time ===== */
-#mi_theme,#acc_theme{display:none!important}
-.sk-nt{position:absolute;inset:0;opacity:var(--ns,0);transition:opacity 2s}
-.sk-nt .sk-st{display:block!important}
-.sk-halo{position:absolute;width:420px;height:420px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-.sk-sun{position:absolute;width:62px;height:62px;border-radius:50%;transform:translate(-50%,-50%);overflow:hidden}
-.sk-sun .mk{position:absolute;left:50%;top:50%;border-radius:50%;background:#07080f;display:none}
-.sk-sun.tot{box-shadow:0 0 0 2px #fff8,0 0 46px 20px #cfe0ffaa!important}
-.sk-moon{display:none;position:absolute;width:58px;height:58px;border-radius:50%;transform:translate(-50%,-50%);overflow:hidden;box-shadow:0 0 22px 4px #ffffff22}
-.sk-moon .sh{position:absolute;left:50%;top:50%;border-radius:50%;background:#4a1608;box-shadow:0 0 8px 4px #4a160888}
-.sk-dim{position:absolute;inset:0;background:#02030a;opacity:0;pointer-events:none;transition:opacity 1s}
-#skfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-.sk-ecl{align-items:center;gap:6px;position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:99px;font:700 12px/1.2 'Plus Jakarta Sans',sans-serif;background:color-mix(in srgb,var(--card) 85%,transparent);border:1px solid var(--line);color:var(--ink);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);white-space:nowrap;display:none}
-#sk-cd{position:fixed;inset:0;z-index:6;display:none;place-items:center;pointer-events:none;font:800 150px/1 'Plus Jakarta Sans',sans-serif;color:#fff;text-shadow:0 0 40px #ffd24a,0 4px 0 #0006;animation:skcd 1s ease-out}
-@keyframes skcd{from{transform:scale(1.6);opacity:0}30%{opacity:1}to{transform:scale(.9);opacity:.2}}
-.ny-g{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;background:linear-gradient(180deg,#0005,#0009);z-index:2}
-.ny-g span,.ny-g b{background:linear-gradient(90deg,#ffb800,#fff3a8,#ffd000,#fff3a8,#ffb800);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nyg 3s linear infinite;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;filter:drop-shadow(0 2px 6px #0008)}
-.ny-g span{font-size:clamp(20px,6vw,30px);letter-spacing:.5px}.ny-g b{font-size:clamp(36px,12vw,60px);line-height:1.05}
-@keyframes nyg{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.ny-g span,.ny-g b{animation:none}}
-
 /* ===== login admin & tanpa notifikasi ===== */
 #bellBtn{display:none!important}
 #lgpage{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;overflow:auto;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -882,6 +826,10 @@ main{margin-top:-24px!important}
 .lgb{border:2.5px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:30px 20px 20px;background:var(--card)}
 .lgi{width:62px;height:62px;border-radius:20px;margin:-62px auto 14px;display:grid;place-items:center;font-size:28px;color:#fff;background:linear-gradient(135deg,#4a9be8,#7a5af5);border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .lgb .ttl2{justify-content:center;margin-bottom:14px}
+
+/* Background statis: layer terpisah dari konten sehingga tidak ikut scroll. */
+#site-bg{position:fixed;inset:0;width:100%;height:100vh;height:100svh;z-index:-1;pointer-events:none;background-color:var(--bg);background-position:center center;background-size:cover;background-repeat:no-repeat;overflow:hidden}
+#site-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -968,12 +916,22 @@ main{margin-top:-24px!important}
   <div class="mi" onclick="openProfile()"><svg class="ic"><use href="#i-user"/></svg>Owner<svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
   <div class="mi hide" id="mi_admin" onclick="Admin.open()"><svg class="ic"><use href="#i-shield"/></svg>Menu Admin<svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
 
-  <div class="mi" id="mi_theme" onclick="acc('theme')"><svg class="ic"><use href="#i-sun"/></svg>Tema<svg class="ic ch"><use href="#i-chev"/></svg></div>
+  <div class="mi" id="mi_theme" onclick="acc('theme')"><svg class="ic"><use href="#i-sun"/></svg>Tema & Background<svg class="ic ch"><use href="#i-chev"/></svg></div>
   <div class="mb" id="acc_theme">
-    <div class="seg2">
+    <div class="form-hint">Tema tampilan</div>
+    <div class="seg2" style="grid-template-columns:repeat(3,1fr)">
+      <button class="sg2" id="th_auto" onclick="setTheme('auto')">Otomatis</button>
       <button class="sg2" id="th_light" onclick="setTheme('light')"><svg class="ic"><use href="#i-sun"/></svg>Terang</button>
       <button class="sg2" id="th_dark" onclick="setTheme('dark')"><svg class="ic"><use href="#i-moon"/></svg>Gelap</button>
     </div>
+    <div class="form-hint" style="margin-top:14px">Background halaman (JPG, PNG, atau MP4 · maks. 30 MB)</div>
+    <div class="fl">Background tema terang</div>
+    <label class="pick"><svg class="ic"><use href="#i-image"/></svg><span>Pilih background light</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick('light',this.files[0]);this.value=''"></label>
+    <div class="edb" style="margin-top:7px"><button class="btn" onclick="SiteBG.clear('light')">Hapus background light</button></div>
+    <div class="fl" style="margin-top:12px">Background tema gelap</div>
+    <label class="pick"><svg class="ic"><use href="#i-image"/></svg><span>Pilih background dark</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick('dark',this.files[0]);this.value=''"></label>
+    <div class="edb" style="margin-top:7px"><button class="btn" onclick="SiteBG.clear('dark')">Hapus background dark</button></div>
+    <div class="hint" id="sitebg_status" style="margin-top:8px"></div>
   </div>
   <div class="mi" id="mi_clr" onclick="acc('clr')"><svg class="ic"><use href="#i-palette"/></svg>Warna<svg class="ic ch"><use href="#i-chev"/></svg></div>
   <div class="mb" id="acc_clr">
@@ -2330,7 +2288,24 @@ const dIsHtml=t=>/<html|<!doctype html|<head|<body/i.test(t);
 function dPage(txt,name){
   if(dIsHtml(txt))return new TextEncoder().encode(txt);
   const inner=/<[a-z!\/][^>]*>/i.test(txt)?txt:`<pre style="white-space:pre-wrap;word-break:break-word;font:16px/1.6 system-ui,sans-serif;margin:0">${esc(txt)}</pre>`;
-  return new TextEncoder().encode(`<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${esc(name)}</title>\n</head>\n<body>\n${inner}\n</body>\n</html>`);
+  return new TextEncoder().encode(`<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${esc(name)}</title>\n</head>\n<body>\n${inner}\n<script>
+/* Background kustom statis per tema, disimpan lokal melalui IndexedDB. */
+(function(){
+ const el=document.createElement('div');el.id='site-bg';el.setAttribute('aria-hidden','true');document.body.insertBefore(el,document.body.firstChild);
+ const DB='xysolar-backgrounds',STORE='files';let urls={light:'',dark:''},active='';
+ const status=m=>{const n=document.getElementById('sitebg_status');if(n)n.textContent=m||''};
+ function db(){return new Promise((ok,no)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+ async function get(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}
+ async function put(k,v){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
+ async function del(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).delete(k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
+ async function apply(k){try{const f=await get(k);el.innerHTML='';el.style.backgroundImage='';if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]='';if(!f)return;urls[k]=URL.createObjectURL(f);if(f.type==='video/mp4'){const v=document.createElement('video');v.src=urls[k];v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;el.appendChild(v);v.play().catch(()=>{})}else el.style.backgroundImage='url("'+urls[k]+'")';active=k}catch(e){status('Background gagal dimuat.')}}
+ async function pick(k,f){if(!f)return;if(!['image/jpeg','image/png','video/mp4'].includes(f.type)){status('Format harus JPG, PNG, atau MP4.');return}if(f.size>30*1024*1024){status('Ukuran maksimal 30 MB.');return}try{await put(k,f);await apply(k);status('Background '+k+' tersimpan di perangkat ini.')}catch(e){status('Gagal menyimpan background. Periksa ruang penyimpanan browser.')}}
+ async function clear(k){try{await del(k);if(active===k){el.innerHTML='';el.style.backgroundImage='';active=''}status('Background '+k+' dihapus.')}catch(e){status('Gagal menghapus background.')}}
+ window.SiteBG={pick,clear,apply};
+ apply(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
+})();
+</script>
+</body>\n</html>`);
 }
 async function dFromZip(fl){
   if(typeof JSZip==='undefined')throw new Error('Library ZIP belum termuat. Cek koneksi internet lalu muat ulang halaman.');
@@ -2589,13 +2564,16 @@ function acc(k){
   if(on){el.classList.add('on');$('mi_'+k).classList.add('open')}
 }
 function setTheme(t){
-  const dark=t==='dark';
+  if(!['auto','light','dark'].includes(t))t='auto';
+  LS.set('shx_theme',t);
+  const dark=t==='auto'?window.matchMedia('(prefers-color-scheme: dark)').matches:t==='dark';
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
-  LS.set('shx_theme',dark?'dark':'light');
-  $('th_light').classList.toggle('on',!dark);$('th_dark').classList.toggle('on',dark);
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dark?'#0b0c0f':'#181b22');
+  ['auto','light','dark'].forEach(k=>{const e=$('th_'+k);if(e)e.classList.toggle('on',k===t)});
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dark?'#0a0b0e':'#f5f5f2');
   try{SHXC.apply(SHXC.cur())}catch(e){}
+  if(window.SiteBG)SiteBG.apply(dark?'dark':'light');
 }
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(LS.get('shx_theme','auto')==='auto')setTheme('auto')});
 function ago(t){
   const s=Math.floor((Date.now()-t)/1000);
   if(s<60)return 'baru saja';if(s<3600)return Math.floor(s/60)+' mnt lalu';if(s<86400)return Math.floor(s/3600)+' jam lalu';
@@ -2994,7 +2972,7 @@ hero.addEventListener('touchmove',e=>tilt(e.touches[0].clientX,e.touches[0].clie
 ['mouseleave','touchend'].forEach(ev=>hero.addEventListener(ev,()=>hero.style.transform=''));
 
 drawChips();drawTools();
-setTheme(LS.get('shx_theme','light'));
+setTheme(LS.get('shx_theme','auto'));
 /* ---- menu Warna: pilih warna mode + warna outline ---- */
 const Clr={
   ord:['default','ungu','biru','merah','pink','cokelat','hijau','rgb','custom'],
@@ -4134,177 +4112,8 @@ Auth.saveHelp=async function(){
 };
 })();
 </script>
-<script>
-/* latar langit (awan & pemandangan / bintang) */
-(function(){
-  const b=document.body,el=document.createElement('div');el.id='skybg';el.setAttribute('aria-hidden','true');
-  el.innerHTML='<i class="sk-cl"></i><i class="sk-cl c2"></i><i class="sk-st"></i><i class="sk-st s2"></i><svg class="sk-hill" viewBox="0 0 800 200" preserveAspectRatio="none"><path class="h4" d="M0 110 L70 62 L130 100 L210 38 L290 104 L360 70 L450 114 L540 52 L620 100 L700 64 L800 106 V200 H0Z"/><path class="h3" d="M0 120 C100 82 180 102 280 92 C380 82 460 44 560 72 C660 100 730 72 800 86 V200 H0Z"/><path class="h2" d="M0 150 C90 122 170 142 270 127 C380 110 470 150 580 131 C680 114 740 136 800 126 V200 H0Z"/><path class="h1" d="M0 178 C110 162 200 176 320 166 C450 156 560 182 680 168 C740 162 780 168 800 170 V200 H0Z"/></svg>';
-  b.insertBefore(el,b.firstChild);
-  const tr=(a,w,h,o)=>a.map(p=>'<use href="#skp" x="'+(p[0]-w/2)+'" y="'+(p[1]+o-h)+'" width="'+w+'" height="'+h+'"/>').join(''),
-  gd=(i,a,c)=>'<linearGradient id="'+i+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--'+a+')"/><stop offset="1" style="stop-color:var(--'+c+')"/></linearGradient>';
-  el.querySelector('.sk-hill').outerHTML='<svg class="sk-hill" viewBox="0 0 800 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>'
-   +'<linearGradient id="skm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sn)"/><stop offset=".2" style="stop-color:var(--sn)"/><stop offset=".42" style="stop-color:var(--ma)"/><stop offset="1" style="stop-color:var(--mb)"/></linearGradient>'
-   +gd('sk3','a3','b3')+gd('sk2','a2','b2')+gd('sk1','a1','b1')
-   +'<linearGradient id="skmist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".6" style="stop-color:var(--mist)" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-   +'<symbol id="skp" viewBox="0 0 20 40"><path d="M10 0L16 12H13L18.5 23H12.5L19 33H11V40H9V33H1L7.5 23H1.5L7 12H4Z"/></symbol></defs>'
-   +'<path d="M0 140C30 120 50 96 80 92C110 88 130 118 160 108C190 98 200 62 235 58C270 54 290 100 320 112C350 124 370 92 400 94C430 96 450 126 480 116C510 106 520 70 555 66C590 62 610 108 640 116C670 124 690 88 720 86C750 84 775 112 800 122V240H0Z" fill="url(#skm)"/>'
-   +'<rect y="104" width="800" height="50" fill="url(#skmist)"/>'
-   +'<path d="M0 140C100 102 180 122 280 112C380 102 460 64 560 92C660 120 730 92 800 106V240H0Z" fill="url(#sk3)"/>'
-   +'<path d="M0 172C90 144 170 164 270 149C380 132 470 172 580 153C680 136 740 158 800 148V240H0Z" fill="url(#sk2)"/>'
-   +'<g fill="var(--t2)">'+tr([[40,170],[75,160],[120,158],[250,152],[300,147],[335,144],[372,143],[410,148],[560,157],[600,152],[645,146],[690,146],[735,149]],12,26,4)+'</g>'
-   +'<path d="M0 205C110 188 200 202 320 192C450 182 560 208 680 194C740 188 780 194 800 196V240H0Z" fill="url(#sk1)"/>'
-   +'<g fill="var(--t1)">'+tr([[20,200],[55,198],[95,197],[235,199],[275,196],[300,194],[395,190],[432,190],[468,193],[520,199],[572,204],[615,203],[700,194],[745,194],[780,195]],16,34,5)+'</g></svg>';
-})();
-</script>
-<script>
-(function(){
-/* ===== astronomi (Meeus, presisi rendah) ===== */
-const AR=Math.PI/180,sn=Math.sin,cs=Math.cos,rd=x=>x*AR,dg=x=>x/AR,nm=x=>((x%360)+360)%360,JD=t=>t/864e5+2440587.5;
-function sunPos(jd){const T=(jd-2451545)/36525,L0=nm(280.46646+36000.76983*T),M=nm(357.52911+35999.05029*T),e=.016708634-4.2037e-5*T,
-  C=(1.914602-.004817*T)*sn(rd(M))+(.019993-.000101*T)*sn(rd(2*M))+.000289*sn(rd(3*M)),om=125.04-1934.136*T;
-  return{lon:nm(L0+C-.00569-.00478*sn(rd(om))),R:1.000001018*(1-e*e)/(1+e*cs(rd(M+C))),T}}
-const eqc=(lon,lat,T)=>{const e=rd(23.439291-.0130042*T),l=rd(lon),b=rd(lat);
-  return{ra:nm(dg(Math.atan2(sn(l)*cs(e)-Math.tan(b)*sn(e),cs(l)))),dec:dg(Math.asin(sn(b)*cs(e)+cs(b)*sn(e)*sn(l)))}};
-const gmst=jd=>nm(280.46061837+360.98564736629*(jd-2451545));
-function altaz(ra,dec,jd,lat,lon){const H=rd(gmst(jd)+lon-ra),p=rd(lat),d=rd(dec);
-  return{alt:dg(Math.asin(sn(p)*sn(d)+cs(p)*cs(d)*cs(H))),H:dg(Math.atan2(sn(H),cs(H)))}}
-const LT=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595]],
-BT=[[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749]],
-RT=[[0,0,1,0,-20905355],[2,0,-1,0,-3699111],[2,0,0,0,-2955968],[0,0,2,0,-569925],[0,1,0,0,48888],[0,0,0,2,-3149],[2,0,-2,0,246158],[2,-1,-1,0,-152138],[2,0,1,0,-170733],[2,-1,0,0,-204586],[0,1,-1,0,-129620],[1,0,0,0,108743],[0,1,1,0,104755],[2,0,0,-2,10321],[0,0,1,-2,79661],[4,0,-1,0,-34782],[0,0,3,0,-23210],[4,0,-2,0,-21636],[2,1,-1,0,24208],[2,1,0,0,30824]];
-function moonPos(jd){const T=(jd-2451545)/36525,Lp=nm(218.3164477+481267.88123421*T),D=rd(nm(297.8501921+445267.1114034*T)),M=rd(nm(357.5291092+35999.0502909*T)),
-  Mp=rd(nm(134.9633964+477198.8675055*T)),F=rd(nm(93.272095+483202.0175233*T)),E=1-.002516*T-7.4e-6*T*T,
-  f=(t,fn)=>t.reduce((s,r)=>s+r[4]*(Math.abs(r[1])==1?E:Math.abs(r[1])==2?E*E:1)*fn(r[0]*D+r[1]*M+r[2]*Mp+r[3]*F),0),
-  A1=rd(119.75+131.849*T),A2=rd(53.09+479264.29*T),A3=rd(313.45+481266.484*T),Lr=rd(Lp);
-  const sl=f(LT,sn)+3958*sn(A1)+1962*sn(Lr-F)+318*sn(A2),
-  sb=f(BT,sn)-2235*sn(Lr)+382*sn(A3)+175*sn(A1-F)+175*sn(A1+F)+127*sn(Lr-Mp)-115*sn(Lr+Mp),sr=f(RT,cs);
-  return{lon:nm(Lp+sl/1e6-.00478*sn(rd(125.04-1934.136*T))),lat:sb/1e6,dist:385000.56+sr/1e3,T}}
-/* gerhana matahari lokal: total / cincin / sebagian */
-function solarEcl(jd,lat,lon){
-  const s=sunPos(jd),m=moonPos(jd),se=eqc(s.lon,0,s.T),me=eqc(m.lon,m.lat,m.T),phi=rd(lat),H=rd(gmst(jd)+lon-me.ra),dc=rd(me.dec),par=Math.asin(6378.14/m.dist);
-  const dA=Math.atan2(-cs(phi)*sn(par)*sn(H),cs(dc)-cs(phi)*sn(par)*cs(H)),d2=Math.atan2((sn(dc)-sn(phi)*sn(par))*cs(dA),cs(dc)-cs(phi)*sn(par)*cs(H)),r2=rd(me.ra)+dA,
-  sr=rd(se.ra),sd=rd(se.dec),sep=Math.acos(Math.min(1,sn(d2)*sn(sd)+cs(d2)*cs(sd)*cs(r2-sr))),rs=rd(.2666/s.R),ma=altaz(dg(r2),dg(d2),jd,lat,lon).alt,rm=Math.asin(1737.4/m.dist)*(1+sn(rd(ma))*6378.14/m.dist);
-  if(sep>=rs+rm)return null;
-  let ob;if(sep<=Math.abs(rs-rm))ob=rm>=rs?1:rm*rm/(rs*rs);
-  else{ob=(rs*rs*Math.acos((sep*sep+rs*rs-rm*rm)/(2*sep*rs))+rm*rm*Math.acos((sep*sep+rm*rm-rs*rs)/(2*sep*rm))-.5*Math.sqrt((-sep+rs+rm)*(sep+rs-rm)*(sep-rs+rm)*(sep+rs+rm)))/(Math.PI*rs*rs)}
-  const tol=sep<=Math.abs(rs-rm)+rd(.004),ty=tol?(rm>=rs?'total':'annular'):'partial';if(ty==='total')ob=1;
-  return{kind:'solar',type:ty,ob,rs,rm,dx:-(r2-sr)*cs(sd),dy:-(d2-sd)}}
-/* gerhana bulan: total / sebagian / penumbra */
-function lunarEcl(jd,lat,lon){
-  const s=sunPos(jd),m=moonPos(jd),dl=rd(((m.lon-s.lon-180)%360+540)%360-180),db=rd(m.lat),d=Math.acos(cs(db)*cs(dl)),
-  Pm=Math.asin(6378.14/m.dist),Ps=rd(8.794/3600)/s.R,ss=rd(.2666/s.R),rm=Math.asin(1737.4/m.dist),ru=1.02*(Pm+Ps-ss),rp=1.02*(Pm+Ps+ss),
-  um=(ru+rm-d)/(2*rm),pm=(rp+rm-d)/(2*rm);
-  if(pm<=0)return null;
-  const me=eqc(m.lon,m.lat,m.T),aa=altaz(me.ra,me.dec,jd,lat,lon);
-  return{kind:'lunar',type:um>=1?'total':um>0?'partial':'penumbral',um,pm,ru,rm,dx:dl,dy:db,alt:aa.alt,H:aa.H}}
-if(typeof module!=='undefined')module.exports={sunPos,moonPos,eqc,altaz,gmst,JD,solarEcl,lunarEcl,nm};
 
-/* ===== langit real-time: matahari, musim, tahun baru, gerhana ===== */
-const qs=new URLSearchParams(location.search),OFF=qs.get('sim')?Date.parse(qs.get('sim'))-Date.now():0,NOW=()=>new Date(Date.now()+OFF);
-const sky=document.getElementById('skybg');
-if(sky){
-const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),px=n=>Math.round(n*100)/100;
-const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,t)=>{const x=hx(a),y=hx(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
-/* palet langit menurut tinggi matahari: [alt,[atas,tengah,bawah]] */
-const N=['#040712','#091330','#15305f'],D=['#4a9be8','#9bd0f7','#eef7ff'];
-const KM=[[-14,N],[-9,['#0b1236','#1f2f66','#5b4a86']],[-4,['#1f2d6b','#6a5fa0','#e8928a']],[0,['#3a5aa8','#e7a0a0','#ffc07a']],[5,['#5b8ad4','#f2b49a','#ffd89a']],[16,D]],
-KE=[[-14,N],[-9,['#0b1030','#2a1f55','#6b3a6a']],[-4,['#1d2358','#7a3a7a','#e0735c']],[0,['#3a4a96','#c8587a','#ff9a4a']],[5,['#4f79c9','#e98d7c','#ffc470']],[16,D]];
-const pal=(alt,eve)=>{const K=eve?KE:KM;if(alt<=K[0][0])return K[0][1];if(alt>=K[5][0])return K[5][1];for(let i=0;i<5;i++)if(alt<=K[i+1][0]){const t=(alt-K[i][0])/(K[i+1][0]-K[i][0]);return K[i][1].map((c,j)=>mix(c,K[i+1][1][j],t))}};
-/* elemen langit */
-const nt=document.createElement('div');nt.className='sk-nt';const st=[...sky.querySelectorAll('.sk-st')];sky.insertBefore(nt,st[0]);st.forEach(e=>nt.appendChild(e));
-const mk=c=>{const e=document.createElement('div');e.className=c;return e},halo=mk('sk-halo'),sun=mk('sk-sun'),moon=mk('sk-moon'),dim=mk('sk-dim'),smk=mk('mk'),msh=mk('sh');
-sun.appendChild(smk);moon.appendChild(msh);const hill=sky.querySelector('.sk-hill');[halo,sun,moon].forEach(e=>sky.insertBefore(e,hill));sky.appendChild(dim);
-const chip=mk('sk-ecl'),cd=mk('');cd.id='sk-cd';document.body.append(chip,cd);
-const cv=document.createElement('canvas');cv.id='skfx';document.body.appendChild(cv);const cx=cv.getContext('2d');
-const rs_=()=>{cv.width=innerWidth;cv.height=innerHeight};rs_();addEventListener('resize',rs_);
-/* lokasi: GPS (kalau sudah diizinkan) -> IP -> perkiraan zona waktu */
-let LOC=null;try{LOC=JSON.parse(LS.get('shx_loc','null'))}catch(e){}
-const where=()=>qs.get('lat')?{lat:+qs.get('lat'),lon:+qs.get('lon'),cc:qs.get('cc')||''}:LOC||{lat:-6.2,lon:-new Date().getTimezoneOffset()/4,cc:''};
-async function locate(){
-  if(qs.get('lat')||(LOC&&Date.now()-LOC.t<216e5))return;let r=null;
-  try{if((await navigator.permissions.query({name:'geolocation'})).state==='granted'){const p=await new Promise((o,n)=>navigator.geolocation.getCurrentPosition(o,n,{timeout:8000,maximumAge:6e5}));r={lat:p.coords.latitude,lon:p.coords.longitude}}}catch(e){}
-  try{const g=await(await fetch('https://ipwho.is/')).json();if(g&&g.success!==false&&g.latitude){r=r||{lat:g.latitude,lon:g.longitude};r.cc=g.country_code||''}}catch(e){}
-  if(r){LOC=Object.assign({t:Date.now()},r);LS.set('shx_loc',JSON.stringify(LOC));tick()}
-}
-/* musim: tropis tidak punya 4 musim */
-const season=(lat,m)=>{if(Math.abs(lat)<23.5)return'tropis';const k=lat>=0?m:(m+6)%12;return k===11||k<=1?'winter':k<=4?'spring':k<=7?'summer':'autumn'};
-const GR={winter:{l:{a3:'#f4f8ff',b3:'#dfe9f5',a2:'#ffffff',b2:'#e6eef8',a1:'#ffffff',b1:'#d6e3f2',t2:'#4f8a72',t1:'#2f6b55',sn:'#ffffff',ma:'#d5e4f4',mb:'#e9f1fa'},d:{a3:'#3a4f88',b3:'#2c4072',a2:'#33477d',b2:'#26396b',a1:'#2c3f74',b1:'#1f3160',t2:'#0b1630',t1:'#070f24'}},
-autumn:{l:{a3:'#ecd199',b3:'#dcae62',a2:'#e2a55c',b2:'#c8803a',a1:'#cb742f',b1:'#a8531f',t2:'#d9822b',t1:'#b5461f'},d:{a3:'#2a2030',b3:'#1c1424',a2:'#231a2a',b2:'#150f1f',a1:'#1a1220',b1:'#0e0913',t2:'#2b1410',t1:'#190b09'}},
-spring:{l:{a3:'#bde8c8',b3:'#9bd9ac',a2:'#92dda7',b2:'#6cc789',a1:'#70d18b',b1:'#45b56a',t2:'#f0a8c8',t1:'#35a263'}}};
-const GK=['a3','b3','a2','b2','a1','b1','t2','t1','sn','ma','mb'];let gKey='';
-function ground(key,dark){const k=key+dark;if(k===gKey)return;gKey=k;GK.forEach(x=>sky.style.removeProperty('--'+x));const g=GR[key]&&GR[key][dark?'d':'l'];if(g)for(const x in g)sky.style.setProperty('--'+x,g[x])}
-/* partikel musim + kembang api */
-let fx='',P=[],raf=0,fw={on:false,r:[],p:[],nx:0};
-const LC=['#d9822b','#b5461f','#e3a82f','#9a3b1c'],PC=['#ffb7d0','#ffd1e1','#ff9fc2'];
-function mkP(kind){const n=kind==='snow'?Math.min(70,innerWidth/7|0):26;P=[];for(let i=0;i<n;i++)P.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:kind==='snow'?1+Math.random()*2.6:5+Math.random()*5,v:kind==='snow'?.5+Math.random()*1.1:.8+Math.random()*1.2,w:Math.random()*6,a:Math.random()*6,s:.2+Math.random()*.6,c:kind==='leaf'?LC[i%4]:PC[i%3]})}
-function setFx(k){if(k===fx)return;fx=k;P=[];if(k)mkP(k);wake()}
-function burst(x,y){const n=70+Math.random()*40|0,h=Math.random()*360;for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.15,v=1.2+Math.random()*3.4;fw.p.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:'hsl('+(h+Math.random()*50)+',100%,'+(60+Math.random()*15)+'%)'})}}
-function frame(){
-  cx.clearRect(0,0,cv.width,cv.height);const t=performance.now();
-  if(fx){for(const p of P){p.y+=p.v;p.w+=.02;p.x+=Math.sin(p.w)*p.s*(fx==='snow'?1:2.2);p.a+=.03;if(p.y>cv.height+12){p.y=-12;p.x=Math.random()*cv.width}
-    if(fx==='snow'){cx.globalAlpha=.85;cx.fillStyle='#fff';cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.3);cx.fill()}
-    else{cx.globalAlpha=.9;cx.fillStyle=p.c;cx.beginPath();cx.ellipse(p.x,p.y,p.r,p.r*(fx==='leaf'?.55:.4),p.a,0,6.3);cx.fill()}}}
-  if(fw.on&&t>fw.nx){fw.nx=t+350+Math.random()*650;fw.r.push({x:cv.width*(.12+Math.random()*.76),y:cv.height,ty:cv.height*(.14+Math.random()*.34),vy:-9-Math.random()*3})}
-  cx.globalCompositeOperation='lighter';cx.lineWidth=2;
-  fw.r=fw.r.filter(r=>{r.y+=r.vy;r.vy*=.985;cx.globalAlpha=.9;cx.strokeStyle='#ffe9a8';cx.beginPath();cx.moveTo(r.x,r.y+10);cx.lineTo(r.x,r.y);cx.stroke();if(r.y<=r.ty||r.vy>-2){burst(r.x,r.y);return false}return true});
-  fw.p=fw.p.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.985;p.l-=.011;if(p.l<=0)return false;cx.globalAlpha=p.l;cx.strokeStyle=p.c;cx.beginPath();cx.moveTo(p.x-p.vx*2.2,p.y-p.vy*2.2);cx.lineTo(p.x,p.y);cx.stroke();return true});
-  cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
-  raf=(fx||fw.on||fw.r.length||fw.p.length)?requestAnimationFrame(frame):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height);
-}
-function wake(){if(!raf)raf=requestAnimationFrame(frame)}
-/* tahun baru */
-const shot=document.getElementById('bn')&&document.getElementById('bn').parentNode;let ng=null;
-function newyear(now){
-  const m=now.getMonth(),d=now.getDate(),h=now.getHours(),mi=now.getMinutes(),se=now.getSeconds(),f=qs.get('ny');
-  const win=f||(m===11&&d===31&&h>=12)||(m===0&&d<=7),yr=m===11?now.getFullYear()+1:now.getFullYear();
-  if(shot){if(win&&!ng){if(getComputedStyle(shot).position==='static')shot.style.position='relative';ng=mk('ny-g');shot.appendChild(ng)}
-    if(ng){ng.style.display=win?'':'none';if(ng.dataset.y!=yr){ng.dataset.y=yr;ng.innerHTML='<span>Happy New Year</span><b>'+yr+'</b>'}}}
-  const on=f==='fw'||(m===0&&d===1&&h===0&&mi<5);if(on!==fw.on){fw.on=on;if(on)wake()}
-  const c=m===11&&d===31&&h===23&&mi===59&&se>=50?60-se:0;
-  if(c){if(cd.textContent!=c){cd.style.display='grid';cd.textContent=c;cd.style.animation='none';void cd.offsetWidth;cd.style.animation=''}}else cd.style.display='none';
-}
-/* inti: dipanggil berkala */
-const ET={total:'Total',annular:'Cincin',partial:'Sebagian',penumbral:'Penumbra'};
-function tick(){
-  const now=NOW(),jd=JD(now.getTime()),L=where(),sp=sunPos(jd),se=eqc(sp.lon,0,sp.T),sa=altaz(se.ra,se.dec,jd,L.lat,L.lon),alt=sa.alt,eve=sa.H>0;
-  const eS=alt>-1?solarEcl(jd,L.lat,L.lon):null,eL=lunarEcl(jd,L.lat,L.lon);
-  let dm=0;if(eS)dm=eS.type==='total'?Math.pow(eS.ob,6)*.92:eS.type==='annular'?eS.ob*.25:Math.pow(eS.ob,3)*.5;
-  const ns=Math.max(cl((-4-alt)/10,0,1),dm>.7?(dm-.7)/.2:0),dark=alt<-6||dm>.6,c=pal(alt,eve);
-  sky.style.background='radial-gradient(ellipse 90% 45% at 72% 0%,rgba(43,66,140,'+px(.4*cl((-8-alt)/6,0,1))+'),transparent 70%),linear-gradient(180deg,'+c[0]+' 0%,'+c[1]+' 55%,'+c[2]+' 100%)';
-  sky.style.setProperty('--ns',px(ns));dim.style.opacity=px(dm);
-  document.documentElement.setAttribute('data-theme',dark?'dark':'light');LS.set('shx_theme',dark?'dark':'light');
-  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',dark?'#0b0c0f':c[0]);
-  /* matahari */
-  const sx=50+sa.H/90*44,sy=70-alt*.65,low=cl((12-alt)/12,0,1),core=mix('#fffdf0','#ffd9a0',low),edge=mix('#ffe27a','#ff7a3d',low);
-  sun.style.cssText='left:'+px(sx)+'%;top:'+px(Math.min(sy,80))+'%;opacity:'+px(cl((alt+3)/3,0,1))+';background:radial-gradient(circle,'+core+' 0 58%,'+edge+' 100%);box-shadow:0 0 36px 12px '+edge+'88';
-  halo.style.cssText='left:'+px(sx)+'%;top:'+px(Math.min(sy,80))+'%;opacity:'+px(cl((alt+4)/6,0,1)*(.28+.6*low)*(1-dm));halo.style.background='radial-gradient(circle,'+edge+'cc 0,'+edge+'44 35%,transparent 68%)';
-  sun.classList.toggle('tot',!!eS&&eS.type==='total'&&eS.ob>.97);
-  if(eS){const k=31/eS.rs;smk.style.cssText='display:block;width:'+px(2*eS.rm*k)+'px;height:'+px(2*eS.rm*k)+'px;transform:translate(calc(-50% + '+px(eS.dx*k)+'px),calc(-50% + '+px(eS.dy*k)+'px))'}else smk.style.display='none';
-  /* bulan hanya muncul saat gerhana bulan */
-  const vL=eL&&eL.pm>.05&&eL.alt>-2;
-  if(vL){const k=29/eL.rm,r=cl(eL.um,0,1),mc=mix('#e9e6d8','#8a3418',r);
-    moon.style.cssText='display:block;left:'+px(50+eL.H/90*44)+'%;top:'+px(Math.min(70-eL.alt*.65,80))+'%;background:radial-gradient(circle at 40% 38%,'+mix('#f6f3e8',mc,r)+','+mc+');filter:brightness('+px(1-.3*cl(eL.pm,0,1)*(eL.um>0?0:1))+')';
-    msh.style.cssText='width:'+px(2*eL.ru*k)+'px;height:'+px(2*eL.ru*k)+'px;transform:translate(calc(-50% + '+px(eL.dx*k)+'px),calc(-50% + '+px(eL.dy*k)+'px));opacity:'+(eL.um>0?.72:0)}else moon.style.display='none';
-  /* label gerhana */
-  let lb='';
-  if(eS&&eS.ob>.01)lb='Gerhana Matahari '+ET[eS.type]+' · '+Math.round(eS.ob*100)+'%';
-  else if(eL&&eL.pm>.05)lb='Gerhana Bulan '+ET[eL.type]+' · magnitudo '+(eL.um>0?eL.um:eL.pm).toFixed(2)+(eL.alt>-2?'':' (di bawah horizon lokasimu)');
-  chip.innerHTML='';if(lb){const src=eS&&eS.ob>.01?sun:vL?moon:null;if(src){const d=src.cloneNode(true);d.style.cssText+=';position:relative;left:auto;top:auto;transform:scale(.68);margin:-10px;flex:none;opacity:1';chip.appendChild(d)}const tx=document.createElement('span');tx.textContent=lb;chip.appendChild(tx)}chip.style.display=lb?'flex':'none';
-  /* musim */
-  let wx=null;try{wx=JSON.parse(LS.get('shx_wx','null'))}catch(e){}
-  const sn_=wx&&[71,73,75,77,85,86].includes(wx.code),ss=season(L.lat,now.getMonth()),a=Math.abs(L.lat),snow=qs.get('musim')==='winter'||sn_||(ss==='winter'&&a>=36);
-  const sk=qs.get('musim')&&qs.get('musim')!=='winter'?qs.get('musim'):ss;
-  ground(snow?'winter':sk==='autumn'||sk==='spring'?sk:'',dark);
-  setFx(snow?'snow':sk==='autumn'?'leaf':sk==='spring'?'petal':'');
-  newyear(now);
-  clearTimeout(tick.t);tick.t=setTimeout(tick,(eS||eL&&eL.pm>.05)?5000:20000);
-}
-window.setTheme=function(){};
-tick();locate();setInterval(()=>newyear(NOW()),1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();wake()}});
-window.SKYX={tick,solarEcl,lunarEcl,sunPos,moonPos};
-}
 
-})();
-</script>
 <script>
 /* ===== login lewat Worker (tanpa GitHub) ===== */
 (function(){
