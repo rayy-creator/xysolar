@@ -4164,11 +4164,11 @@ Auth.render();
       +'<div class="ttl2" style="font-size:15px">Background halaman</div>'
       +'<div class="form-hint" style="margin:0 0 12px">Khusus developer · JPG, PNG, atau MP4 · maksimal 30 MB · tersimpan di browser/perangkat ini</div>'
       +'<div class="fl">Background tema Light</div>'
-      +'<label class="pick">'+ic('image')+'<span>Pilih JPG / PNG / MP4 untuk Light</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick(\\'light\\',this.files[0]);this.value=\\'\\'"></label>'
-      +'<button class="btn" style="width:100%;margin-top:7px" onclick="SiteBG.clear(\\'light\\')">'+ic('trash')+'Hapus background Light</button>'
+      +'<label class="pick">'+ic('image')+'<span>Pilih JPG / PNG / MP4 untuk Light</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden data-theme="light" onchange="SiteBG.pick(this.dataset.theme,this.files[0])"></label>'
+      +'<button class="btn" style="width:100%;margin-top:7px" data-theme="light" onclick="SiteBG.clear(this.dataset.theme)">'+ic('trash')+'Hapus background Light</button>'
       +'<div class="fl" style="margin-top:16px">Background tema Dark</div>'
-      +'<label class="pick">'+ic('image')+'<span>Pilih JPG / PNG / MP4 untuk Dark</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick(\\'dark\\',this.files[0]);this.value=\\'\\'"></label>'
-      +'<button class="btn" style="width:100%;margin-top:7px" onclick="SiteBG.clear(\\'dark\\')">'+ic('trash')+'Hapus background Dark</button>'
+      +'<label class="pick">'+ic('image')+'<span>Pilih JPG / PNG / MP4 untuk Dark</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden data-theme="dark" onchange="SiteBG.pick(this.dataset.theme,this.files[0])"></label>'
+      +'<button class="btn" style="width:100%;margin-top:7px" data-theme="dark" onclick="SiteBG.clear(this.dataset.theme)">'+ic('trash')+'Hapus background Dark</button>'
       +'<div class="hint" id="sitebg_status_admin" style="margin-top:10px"></div>'
       +'</div>');
     SiteBG.sync();
