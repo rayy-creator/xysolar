@@ -821,7 +821,7 @@ input[type=color]{width:46px;height:44px;border:2px solid var(--line);border-rad
 .ob-ch{display:inline-flex;align-items:center;gap:7px}
 .ob-ch .ti,.ob-ch .ic{width:18px;height:18px;flex:none}
 /* ===== login admin & tanpa notifikasi ===== */
-#bellBtn{display:none!important}
+/* Bell notification is visible in the home header. */
 #lgpage{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;overflow:auto;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .lgw{width:100%;max-width:360px;margin:auto}
 .lgx{margin-bottom:22px}
@@ -929,7 +929,7 @@ input[type=color]{width:46px;height:44px;border:2px solid var(--line);border-rad
   <div class="mi" onclick="openProfile()"><svg class="ic"><use href="#i-user"/></svg>Owner<svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
   <div class="mi hide" id="mi_admin" onclick="Admin.open()"><svg class="ic"><use href="#i-shield"/></svg>Menu Admin<svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
 
-  <div class="mi" id="mi_theme" onclick="acc('theme')"><svg class="ic"><use href="#i-sun"/></svg>Tema & Background<svg class="ic ch"><use href="#i-chev"/></svg></div>
+  <div class="mi" id="mi_theme" onclick="acc('theme')"><svg class="ic"><use href="#i-sun"/></svg>Theme<svg class="ic ch"><use href="#i-chev"/></svg></div>
   <div class="mb" id="acc_theme">
     <div class="form-hint">Tema tampilan</div>
     <div class="seg2" style="grid-template-columns:repeat(3,1fr)">
@@ -959,7 +959,6 @@ input[type=color]{width:46px;height:44px;border:2px solid var(--line);border-rad
       <div class="form-hint">Warna mode jadi warna isi kartu (gradient pekat) dan tombol. Warna outline jadi garis tepi yang bergerak mengelilingi kartu.</div>
     </div>
   </div>
-  <div class="mi" id="mi_notif" onclick="openNotif()"><svg class="ic ic-bell"><use href="#i-bell"/></svg>Notifikasi<span class="nmc" id="mi_notif_c"></span><svg class="ic ch" style="transform:rotate(-90deg)"><use href="#i-chev"/></svg></div>
   <div class="dfoot">Xy Downloader &middot; V1.1<br><span class="by"><svg class="ic"><use href="#i-code"/></svg>By <b>thanztzy_</b></span></div>
 </aside>
 
@@ -967,7 +966,7 @@ input[type=color]{width:46px;height:44px;border:2px solid var(--line);border-rad
   <div class="nbox" role="dialog" aria-label="Pemberitahuan dan notifikasi">
     <div class="nhd"><h2>Pemberitahuan &amp; Notifikasi</h2><p>Info update, pengumuman resmi, dan pesan sistem untuk akunmu.</p><button class="xb" onclick="Notif.close()" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="nbody" id="nt_body"></div>
-    <div class="nft"><button class="btn" id="nt_readall" onclick="Notif.readAll()">Tandai Dibaca</button><button class="btn nplain" onclick="Notif.close()">Tutup</button></div>
+    <div class="nft"><button class="btn" id="nt_enable" onclick="Notif.enableDevice()">Aktifkan notifikasi perangkat</button><button class="btn" id="nt_readall" onclick="Notif.readAll()">Tandai Dibaca</button><button class="btn nplain" onclick="Notif.close()">Tutup</button></div>
   </div>
 </div>
 
@@ -4127,6 +4126,77 @@ Auth.login=async function(u,p){
 };
 Auth.loadDB=async function(){return null};Auth.pp=function(){return''};
 Notif.verifyDev=async function(){if(!Auth.sess||!Auth.sess.tok||Date.now()>(Auth.sess.te||0))throw new Error('Sesi habis, login lagi.')};
+/* Notifications use the Cloudflare Worker KV API; no GitHub PAT in the browser. */
+Notif.api=()=>WK()+'/notifications';
+Notif.load=async function(force){
+  const now=Date.now();
+  if(!force&&now-this.t<20000)return;
+  this.t=now;
+  try{
+    if(!WK())throw new Error('Worker belum terhubung.');
+    const r=await fetch(this.api()+'?_='+now,{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    this.items=(Array.isArray(j.items)?j.items:[]).filter(n=>n&&n.id&&n.title)
+      .sort((a,b)=>(b.ts||0)-(a.ts||0));
+    this.loaded=true;this.err='';
+    LS.set('shx_ndb',JSON.stringify(this.items));
+  }catch(e){this.err='Gagal memuat notifikasi: '+(e.message||'koneksi bermasalah')};
+};
+Notif.save=async function(mutate,msg){
+  await this.verifyDev();
+  if(!WK())throw new Error('Worker belum terhubung.');
+  const g=await fetch(WK()+'/notifications?_='+Date.now(),{cache:'no-store'});
+  if(!g.ok)throw new Error('Gagal membaca database notifikasi (HTTP '+g.status+').');
+  const db=await g.json();
+  if(!db||!Array.isArray(db.items))db.items=[];
+  mutate(db);
+  db.items=db.items.sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,100);
+  const r=await fetch(WK()+'/admin/notifications',{
+    method:'PUT',
+    headers:{'Authorization':'Bearer '+Auth.sess.tok,'Content-Type':'application/json'},
+    body:JSON.stringify(db)
+  });
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401)throw new Error('Sesi admin habis. Login ulang.');
+  if(!r.ok||!j.ok)throw new Error(j.error||'Gagal menyimpan notifikasi (HTTP '+r.status+').');
+  this.items=db.items;this.loaded=true;LS.set('shx_ndb',JSON.stringify(this.items));
+};
+Notif.enableDevice=async function(){
+  const b=document.getElementById('nt_enable');
+  if(!('Notification' in window)){if(b)b.textContent='Browser tidak mendukung';return}
+  try{
+    const p=await Notification.requestPermission();
+    if(b)b.textContent=p==='granted'?'Notifikasi perangkat aktif':p==='denied'?'Izin diblokir browser':'Izin belum diberikan';
+    if(p==='granted')this.poll();
+  }catch(e){if(b)b.textContent='Gagal mengaktifkan notifikasi'}
+};
+Notif.poll=async function(){
+  const seenRaw=LS.get('shx_nt_seen_ids','');
+  const hadSeen=!!seenRaw;
+  let seen=[];try{seen=JSON.parse(seenRaw||'[]')}catch(e){}
+  const before=this.unread();
+  await this.load(true);
+  const current=this.list().filter(n=>!n.local);
+  if(!hadSeen){
+    LS.set('shx_nt_seen_ids',JSON.stringify(current.map(n=>n.id).slice(0,150)));
+  }else{
+    const fresh=current.filter(n=>!seen.includes(n.id)).sort((a,b)=>(a.ts||0)-(b.ts||0));
+    if(fresh.length){
+      const n=fresh[fresh.length-1];
+      if('Notification' in window&&Notification.permission==='granted'&&document.hidden){
+        try{new Notification(n.title,{body:n.msg,tag:n.id,icon:window.SHX_ICON||''})}catch(e){}
+      }
+      if(!this.open)this.toast();
+      const ids=current.map(x=>x.id);
+      LS.set('shx_nt_seen_ids',JSON.stringify(ids.slice(0,150)));
+    }
+  }
+  this.updateBadge();
+  if(this.open)this.renderList();
+  else if(this.unread()>before&&!( 'Notification' in window&&Notification.permission==='granted'&&document.hidden))this.toast();
+};
+
 if(Auth.sess&&(!Auth.sess.tok||Date.now()>(Auth.sess.te||0))){Auth.sess=null;try{localStorage.removeItem('shx_sess')}catch(e){}}
 Auth.render();
 })();
