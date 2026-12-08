@@ -3085,13 +3085,13 @@ const _B='==gbpFWb'; /* branch reversed-base64 default "main" (jangan diubah kec
 const _d=s=>{try{return atob(s.split('').reverse().join(''))}catch(e){return''}};
 let _br=_d(_B); if(!/^[a-zA-Z0-9._-]{1,60}$/.test(_br)) _br='main';
 const CFG={tok:_d(_T),repo:_d(_R),br:_br};
-const ROLES=[['developer',6,'developer'],['owner',5,'owner'],['moderator',4,'moderator'],['resseler',3,'resseler'],['free update',2,'free'],['user',1,'user']];
+const ROLES=[['developer',2,'developer'],['visitor',1,'visitor']];
 const RL=Object.fromEntries(ROLES.map(r=>[r[0],r[1]]));
 const RC=Object.fromEntries(ROLES.map(r=>[r[0],r[2]]));
-const PROT=['tesapih']; /* nama deploy/domain yang diproteksi milik developer */
-const RI={developer:'crown',owner:'gem',moderator:'shield',resseler:'bolt','free update':'star',user:'user'};
-const RU=r=>String(r).toUpperCase();
-const RCOL={developer:'#f59e0b',owner:'#7c5cff','moderator':'#0b7fe0',resseler:'#06b6d4','free update':'#12a150',user:'#64748b'};
+const PROT=['tesapih'];
+const RI={developer:'crown',visitor:'user'};
+const RU=r=>r==='visitor'?'PENGUNJUNG':String(r||'visitor').toUpperCase();
+const RCOL={developer:'#f59e0b',visitor:'#64748b'};
 const rbadge=r=>{const d=r==='developer';return '<span class="abadge '+(RC[r]||'user')+'">'+(d?'<span class="crwn">'+ic('crown')+'<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i></span>':ic(RI[r]||'user'))+__ae(RU(r))+(d?'<em class="shn"></em>':'')+'</span>'};
 const __ae=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayStr=()=>new Date().toLocaleDateString('sv'); /* YYYY-MM-DD */
@@ -3144,14 +3144,7 @@ const Auth={
     LS.set(this.dayKey(),String(u+1));
     return true;
   },
-  canCreate(role){ /* role yang boleh dibuat oleh role sekarang */
-    const me=this.sess?this.sess.role:null;if(!me)return[];
-    if(me==='developer')return ROLES.map(r=>r[0]);
-    if(me==='owner')return ROLES.filter(r=>r[1]<=5).map(r=>r[0]);
-    if(me==='moderator')return ROLES.filter(r=>r[1]<4).map(r=>r[0]);
-    if(me==='resseler')return['free update'];
-    return[];
-  },
+  canCreate(){return this.sess&&String(this.sess.u).toLowerCase()==='rayy'&&this.sess.role==='developer'?['visitor']:[]},
   async login(u,p){
     const db=await this.loadDB(true);
     if(!db||!Array.isArray(db.accounts))throw new Error('Database ga kebaca'+(this.dbErr?' ('+this.dbErr+')':'')+'. Cek: (1) nama file di repo harus PERSIS "accounts.json", (2) token valid, (3) repo "thanzverse-db" ke-select di token.');
@@ -4153,11 +4146,13 @@ const hp=()=>Object.assign({},HD,SET.help||{});
 const HL=[['wa','WhatsApp','wa','g',v=>'https://wa.me/'+v.replace(/\D/g,'').replace(/^0/,'62')],['ig','Instagram','insta','ig',v=>'https://instagram.com/'+v.replace(/^@/,'')],['tt','TikTok','tt','tk',v=>'https://tiktok.com/@'+v.replace(/^@/,'')],['tg','Telegram','tg','p',v=>'https://t.me/'+v.replace(/^@/,'')],['mail','Gmail','mail','gm',v=>'mailto:'+v],['ch','Saluran WhatsApp','chan','ch',v=>'https://whatsapp.com/channel/'+v]];
 const supU=h=>{const u=String(h.su||'').trim();return u?(/^https?:\/\//i.test(u)?u:'https://'+u):''};
 const supHTML=h=>supU(h)?'<a class="btn sup" href="'+esc(supU(h))+'" target="_blank" rel="noopener">'+ic('heart')+esc(String(h.sl||'').trim()||'Support')+'</a>':'';
+const supBannerHTML=()=>{const u=String(DL_RELAY||'').replace(/\\/+$/,'');if(SET.supBannerType==='video'&&u)return '<video src="'+u+'/media/support-banner.mp4?v='+(SET.supBannerTs||0)+'" muted autoplay loop playsinline controls style="display:block;width:100%;max-height:190px;object-fit:cover;border-radius:14px"></video>';return SET.supBanner?'<img src="'+esc(SET.supBanner)+'" alt="Banner Support" style="display:block;width:100%;max-height:190px;object-fit:cover;border-radius:14px">':'<div class="none">Belum ada banner Support.</div>'};
 S.supHTML=supHTML;
 function drawHelp(){
   const el=$('help_l');if(!el)return;const h=hp();
   el.innerHTML=HL.filter(x=>String(h[x[0]]||'').trim()).map(x=>{const v=String(h[x[0]]).trim();return '<a class="btn '+x[3]+'" href="'+esc(/^https?:\/\//i.test(v)?v:x[4](v))+'" target="_blank" rel="noopener">'+ic(x[2])+x[1]+'</a>'}).join('');
-  const sl=$('sup_l');if(sl)sl.innerHTML=supHTML(h)||'<div class="form-hint" style="margin:0">Link support belum tersedia.</div>';
+  const sl=$('sup_l');if(sl)sl.innerHTML=supBannerHTML()+(supHTML(h)||'<div class="form-hint" style="margin:0">Link support belum tersedia.</div>');
+  const pv=$('sup_bn_preview');if(pv)pv.innerHTML=supBannerHTML();
 }
 drawHelp();
 const sm=window.setMenu;window.setMenu=function(on){sm(on);if(on)drawHelp()};
@@ -4169,8 +4164,37 @@ Auth.viewHelp=function(){
 };
 Auth.viewSup=function(){
   const h=hp(),f=(k,ph,i)=>'<div class="in" style="margin-top:10px">'+ic(i)+'<input id="hp_'+k+'" placeholder="'+ph+'" value="'+__ae(h[k]||'')+'" maxlength="200" spellcheck="false" autocapitalize="off"></div>';
-  $('dp_b').innerHTML='<div class="fl" style="margin-top:12px">Tombol Support</div><div class="form-hint" style="margin:0">Tombol muncul di menu <b>Support</b> setelah link diisi.</div>'+f('su','Link support (https://...)','link')+f('sl','Teks tombol (kosong = Support)','heart')
+  $('dp_b').innerHTML='<div class="fl" style="margin-top:12px">Banner Support</div><div class="form-hint" style="margin:0">JPG, PNG, atau video MP4 maksimal 50 MB. Banner tampil di menu Support.</div><div id="sup_bn_preview" style="margin-top:10px">'+supBannerHTML()+'</div><label class="pick" style="margin-top:8px">'+ic('image')+'<span>Pilih gambar / video MP4</span><input type="file" accept="image/png,image/jpeg,video/mp4" hidden onchange="Auth.setSupportBanner(this.files[0]);this.value=\'\'"></label><button class="btn" style="width:100%;margin-top:8px" onclick="Auth.setSupportBanner(null,1)">'+ic('trash')+'Hapus banner Support</button>'
+  +'<div class="fl" style="margin-top:16px">Tombol Support</div><div class="form-hint" style="margin:0">Tombol muncul di menu <b>Support</b> setelah link diisi.</div>'+f('su','Link support (https://...)','link')+f('sl','Teks tombol (kosong = Support)','heart')
   +'<div class="hint" id="hp_err" style="color:var(--red)"></div><div class="form-hint" id="hp_ok" style="color:var(--green);font-weight:700"></div><button class="btn p go" style="width:100%" onclick="Auth.saveHelp()">'+ic('send')+'Simpan</button>';
+};
+Auth.setSupportBanner=async function(file,del){
+  const e=$('hp_err'),o=$('hp_ok');if(e)e.textContent='';if(o)o.textContent='Mengunggah banner...';
+  try{
+    await Notif.verifyDev();
+    if(del){
+      if(SET.supBannerType==='video'){
+        const r=await fetch(String(DL_RELAY||'').replace(/\\/+$/,'')+'/media/support-banner.mp4',{method:'DELETE',headers:{'Authorization':'Bearer '+Auth.sess.tok}});
+        if(!r.ok)throw new Error('Gagal menghapus video Support (HTTP '+r.status+').');
+      }
+      await S.commit('settings.json',()=>({}),x=>{delete x.supBanner;delete x.supBannerType;delete x.supBannerTs},'hapus banner support');
+      delete SET.supBanner;delete SET.supBannerType;delete SET.supBannerTs;
+    }else{
+      if(!file)throw new Error('Pilih file terlebih dahulu.');
+      if(file.size>50*1048576)throw new Error('Ukuran maksimal 50 MB.');
+      if(file.type==='video/mp4'){
+        const r=await fetch(String(DL_RELAY||'').replace(/\\/+$/,'')+'/admin/support-video',{method:'PUT',headers:{'Authorization':'Bearer '+Auth.sess.tok,'Content-Type':'video/mp4'},body:file});
+        const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Upload video Support gagal.');
+        await S.commit('settings.json',()=>({}),x=>{x.supBanner='';x.supBannerType='video';x.supBannerTs=Date.now()},'upload video banner support');
+        SET.supBanner='';SET.supBannerType='video';SET.supBannerTs=Date.now();
+      }else if(file.type==='image/png'||file.type==='image/jpeg'){
+        const data=await S.img2(file,1200,500,.84);
+        await S.commit('settings.json',()=>({}),x=>{x.supBanner=data;x.supBannerType='image';x.supBannerTs=Date.now()},'upload gambar banner support');
+        SET.supBanner=data;SET.supBannerType='image';SET.supBannerTs=Date.now();
+      }else throw new Error('Format harus JPG, PNG, atau MP4.');
+    }
+    LS.set('shx_set',JSON.stringify(SET));drawHelp();if(o)o.textContent='✓ Banner Support berhasil diperbarui.';
+  }catch(x){if(o)o.textContent='';if(e)e.textContent=x.message||'Gagal memperbarui banner Support.'}
 };
 Auth.saveHelp=async function(){
   const e=$('hp_err'),o=$('hp_ok');e.textContent=o.textContent='';
@@ -4194,7 +4218,8 @@ Auth.login=async function(u,p){
   let r;try{r=await fetch(WK()+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u,p})})}catch(e){throw new Error('Server tidak bisa dihubungi.')}
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.token)throw new Error(j.error||'Username atau password salah.');
-  this.sess={u:j.u,role:'developer',exp:'permanent',tok:j.token,te:j.exp};
+  if(String(j.u||'').toLowerCase()!=='rayy')throw new Error('Akses Developer hanya untuk akun rayy.');
+  this.sess={u:'rayy',role:'developer',exp:'permanent',tok:j.token,te:j.exp};
   LS.set('shx_sess',JSON.stringify(this.sess));this.render();
 };
 Auth.loadDB=async function(){return null};Auth.pp=function(){return''};
@@ -4284,7 +4309,7 @@ Auth.render();
  const el=document.createElement('div');el.id='site-bg';el.setAttribute('aria-hidden','true');
  document.body.insertBefore(el,document.body.firstChild);
  const DB='xysolar-backgrounds',STORE='files';let urls={light:'',dark:''},active='';
- const admin=()=>!!(window.Auth&&Auth.sess&&Auth.sess.role==='developer');
+ const admin=()=>!!(window.Auth&&Auth.sess&&String(Auth.sess.u||'').toLowerCase()==='rayy'&&Auth.sess.role==='developer');
  const status=m=>{document.querySelectorAll('#sitebg_status,#sitebg_status_admin').forEach(n=>n.textContent=m||'')};
  function sync(){const c=document.getElementById('bg_admin_controls');if(c)c.classList.toggle('hide',!admin())}
  function db(){return new Promise((ok,no)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
@@ -4292,8 +4317,8 @@ Auth.render();
  async function put(k,v){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
  async function del(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).delete(k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
  async function apply(k){try{const f=await get(k);el.innerHTML='';el.style.backgroundImage='';if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]='';if(!f){active='';return}urls[k]=URL.createObjectURL(f);if(f.type==='video/mp4'){const v=document.createElement('video');v.src=urls[k];v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;el.appendChild(v);v.play().catch(()=>{})}else el.style.backgroundImage='url("'+urls[k]+'")';active=k}catch(e){status('Background gagal dimuat.')}}
- async function pick(k,f){if(!admin()){status('Hanya admin yang bisa mengganti background.');return}if(!f)return;if(!['image/jpeg','image/png','video/mp4'].includes(f.type)){status('Format harus JPG, PNG, atau MP4.');return}if(f.size>30*1024*1024){status('Ukuran maksimal 30 MB.');return}try{await put(k,f);await apply(k);status('Background '+k+' tersimpan di browser ini.')}catch(e){status('Gagal menyimpan background. Periksa ruang penyimpanan browser.')}}
- async function clear(k){if(!admin()){status('Hanya admin yang bisa mengubah background.');return}try{await del(k);if(active===k){el.innerHTML='';el.style.backgroundImage='';active=''}status('Background '+k+' dihapus.')}catch(e){status('Gagal menghapus background.')}}
+ async function pick(k,f){if(!admin()){status('Hanya akun developer rayy yang bisa mengganti background.');return}if(!f)return;if(!['image/jpeg','image/png','video/mp4'].includes(f.type)){status('Format harus JPG, PNG, atau MP4.');return}if(f.size>30*1024*1024){status('Ukuran maksimal 30 MB.');return}try{await put(k,f);await apply(k);status('Background '+k+' tersimpan di browser ini.')}catch(e){status('Gagal menyimpan background. Periksa ruang penyimpanan browser.')}}
+ async function clear(k){if(!admin()){status('Hanya akun developer rayy yang bisa mengubah background.');return}try{await del(k);if(active===k){el.innerHTML='';el.style.backgroundImage='';active=''}status('Background '+k+' dihapus.')}catch(e){status('Gagal menghapus background.')}}
  window.SiteBG={pick,clear,apply,sync};
  const oldRender=Auth.render.bind(Auth);Auth.render=function(){const v=oldRender.apply(this,arguments);sync();return v};
  sync();apply(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
