@@ -983,7 +983,7 @@ input[type=color]{width:46px;height:44px;border:2px solid var(--line);border-rad
       <button class="sg2" id="th_dark" onclick="setTheme('dark')"><svg class="ic"><use href="#i-moon"/></svg>Gelap</button>
     </div>
     <div id="bg_admin_controls" class="hide">
-    <div class="form-hint" style="margin-top:14px">Background halaman (khusus admin · JPG, PNG, atau MP4 · maks. 30 MB)</div>
+    <div class="form-hint" style="margin-top:14px">Background halaman (khusus developer rayy · JPG, PNG, atau MP4 · maks. 30 MB)</div>
     <div class="fl">Background tema terang</div>
     <label class="pick"><svg class="ic"><use href="#i-image"/></svg><span>Pilih background light</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick('light',this.files[0]);this.value=''"></label>
     <div class="edb" style="margin-top:7px"><button class="btn" onclick="SiteBG.clear('light')">Hapus background light</button></div>
@@ -3090,9 +3090,10 @@ const RL=Object.fromEntries(ROLES.map(r=>[r[0],r[1]]));
 const RC=Object.fromEntries(ROLES.map(r=>[r[0],r[2]]));
 const PROT=['tesapih'];
 const RI={developer:'crown',visitor:'user'};
-const RU=r=>r==='visitor'?'PENGUNJUNG':String(r||'visitor').toUpperCase();
+const normalizeRole=r=>r==='developer'?'developer':'visitor';
+const RU=r=>normalizeRole(r)==='visitor'?'PENGUNJUNG':'DEVELOPER';
 const RCOL={developer:'#f59e0b',visitor:'#64748b'};
-const rbadge=r=>{const d=r==='developer';return '<span class="abadge '+(RC[r]||'user')+'">'+(d?'<span class="crwn">'+ic('crown')+'<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i></span>':ic(RI[r]||'user'))+__ae(RU(r))+(d?'<em class="shn"></em>':'')+'</span>'};
+const rbadge=r=>{const role=normalizeRole(r),d=role==='developer';return '<span class="abadge '+(RC[role]||'user')+'">'+(d?'<span class="crwn">'+ic('crown')+'<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i></span>':ic(RI[role]||'user'))+__ae(RU(role))+(d?'<em class="shn"></em>':'')+'</span>'};
 const __ae=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayStr=()=>new Date().toLocaleDateString('sv'); /* YYYY-MM-DD */
 const dstr=d=>new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
@@ -3106,8 +3107,8 @@ const Auth={
   isExp(a){return a&&a.exp!=='permanent'&&a.exp<todayStr()},
   show(){try{setMenu(false)}catch(e){} try{VIEW='login'}catch(e){} ['home','tool','profile'].forEach(function(k){var el=$(k);if(el)el.classList.add('hide')}); var l=$('login'); if(l){l.classList.remove('hide'); scrollTo({top:0,behavior:'smooth'})} this.render(); },
   profOrLogin(){ if(this.sess){ openProfile(); } else { this.show(); } },
-  lvl(){return this.sess?(RL[this.sess.role]||0):0},
-  unlimited(){return this.lvl()>=2}, /* free update ke atas = tanpa batas */
+  lvl(){return this.sess?(normalizeRole(this.sess.role)==='developer'?2:1):0},
+  unlimited(){return !!(this.sess&&normalizeRole(this.sess.role)==='developer')},
   async loadDB(force){
     if(!CFG.repo)return null;
     const now=Date.now();
@@ -3208,7 +3209,7 @@ const Auth={
     <p>Domain <span class="dom">${__ae(location.hostname)}</span> ini milik <b>kykedua</b>. Web tetap bisa dipake normal, tapi biar peringatan ini ilang, <b>ganti nama domain/deploy</b> kamu sendiri.</p></div>
     <button class="xb px" onclick="Auth.dismissWarn()" aria-label="Tutup"><svg class="ic"><use href="#i-x"/></svg></button>`;
   },
-  canSeeList(){const r=this.sess?this.sess.role:'';return r==='developer'||r==='owner'},
+  canSeeList(){return !!(this.sess&&normalizeRole(this.sess.role)==='developer')},
   seePass(){return this.sess&&this.sess.role==='developer'},
   async update(nu,np){
     if(!this.sess)throw new Error('Belum login.');
@@ -3639,13 +3640,13 @@ window.__shxEnd=1;
     if(!this.db||!Array.isArray(this.db.accounts))throw new Error('Database ga kebaca.');
     if(this.db.accounts.some(x=>String(x.u).toLowerCase()===u.toLowerCase()))throw new Error('Username "'+u+'" sudah dipakai.');
     const exp=new Date(Date.now()+30*864e5).toLocaleDateString('sv');
-    this.db.accounts.push({u:u,p:p,role:'user',exp:exp,by:'self',at:Date.now()});
+    this.db.accounts.push({u:u,p:p,role:'visitor',exp:exp,by:'self',at:Date.now()});
     const head={'Authorization':'Bearer '+CFG.tok,'Accept':'application/vnd.github+json'};
     const api='https://api.github.com/repos/'+CFG.repo+'/contents/accounts.json';
     const cur=await(await fetch(api+'?ref='+CFG.br,{headers:head})).json();
     if(!cur.sha)throw new Error('File accounts.json ga ketemu di repo.');
     const content=btoa(unescape(encodeURIComponent(JSON.stringify(this.db,null,2))));
-    const res=await fetch(api,{method:'PUT',headers:head,body:JSON.stringify({message:'register: '+u+' (user)',content:content,sha:cur.sha,branch:CFG.br})});
+    const res=await fetch(api,{method:'PUT',headers:head,body:JSON.stringify({message:'register: '+u+' (visitor)',content:content,sha:cur.sha,branch:CFG.br})});
     if(!res.ok){const j=await res.json().catch(()=>({}));throw new Error('Gagal simpan: '+(j.message||res.status))}
     this.dbTs=0;
     await this.login(u,p);
@@ -3661,7 +3662,7 @@ window.__shxEnd=1;
     b.disabled=true;b.innerHTML='Mendaftar...';
     try{
       await this.register(u,p);
-      alert('Daftar berhasil! Kamu sekarang USER (10x/hari).');
+      alert('Daftar berhasil! Kamu sekarang PENGUNJUNG.');
       if(typeof openHome==='function')openHome();
       else if(typeof show==='function')show('home');
       else location.reload();
@@ -3682,7 +3683,7 @@ window.__shxEnd=1;
   <div class="in" style="margin-top:12px"><svg class="ic"><use href="#i-user"/></svg><input id="rg_u" placeholder="Username (huruf kecil, angka, _)" autocapitalize="off" spellcheck="false" autocomplete="off"></div>
   <div class="in" style="margin-top:12px"><svg class="ic"><use href="#i-hash"/></svg><input id="rg_p" placeholder="Password (min. 4)" type="password"></div>
   <div class="in" style="margin-top:12px"><svg class="ic"><use href="#i-lock"/></svg><input id="rg_p2" placeholder="Ulangi password" type="password"></div>
-  <div class="form-hint" style="margin-top:10px">Daftar = role <b>USER</b>, tools <b>10x/hari</b>. Akun langsung tersimpan di database.</div>
+  <div class="form-hint" style="margin-top:10px">Daftar = role <b>PENGUNJUNG</b>. Akun langsung tersimpan di database.</div>
   <div class="hint" id="rg_err" style="color:var(--red)"></div>
   <button class="btn g go" id="rg_go" onclick="Auth.doRegister()">Daftar Sekarang</button>`;
   const oldRender=Auth.render.bind(Auth);
@@ -4304,49 +4305,62 @@ Auth.render();
 </script>
 
 <script>
-/* Background custom per tema: file lokal browser, editor khusus admin/developer. */
+/* Background bersama per tema: Cloudflare R2, editor khusus akun rayy. */
 (function(){
  const el=document.createElement('div');el.id='site-bg';el.setAttribute('aria-hidden','true');
  document.body.insertBefore(el,document.body.firstChild);
- const DB='xysolar-backgrounds',STORE='files';let urls={light:'',dark:''},active='';
- const admin=()=>!!(window.Auth&&Auth.sess&&String(Auth.sess.u||'').toLowerCase()==='rayy'&&Auth.sess.role==='developer');
+ const WK=()=>String(DL_RELAY||'').replace(/\/+$/,'');
+ const isDev=()=>!!(window.Auth&&Auth.sess&&String(Auth.sess.u||'').toLowerCase()==='rayy'&&Auth.sess.role==='developer'&&Auth.sess.tok&&Date.now()<(Auth.sess.te||0));
  const status=m=>{document.querySelectorAll('#sitebg_status,#sitebg_status_admin').forEach(n=>n.textContent=m||'')};
- function sync(){const c=document.getElementById('bg_admin_controls');if(c)c.classList.toggle('hide',!admin())}
- function db(){return new Promise((ok,no)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
- async function get(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}
- async function put(k,v){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
- async function del(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).delete(k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
- async function apply(k){try{const f=await get(k);el.innerHTML='';el.style.backgroundImage='';if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]='';if(!f){active='';return}urls[k]=URL.createObjectURL(f);if(f.type==='video/mp4'){const v=document.createElement('video');v.src=urls[k];v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;el.appendChild(v);v.play().catch(()=>{})}else el.style.backgroundImage='url("'+urls[k]+'")';active=k}catch(e){status('Background gagal dimuat.')}}
- async function pick(k,f){if(!admin()){status('Hanya akun developer rayy yang bisa mengganti background.');return}if(!f)return;if(!['image/jpeg','image/png','video/mp4'].includes(f.type)){status('Format harus JPG, PNG, atau MP4.');return}if(f.size>30*1024*1024){status('Ukuran maksimal 30 MB.');return}try{await put(k,f);await apply(k);status('Background '+k+' tersimpan di browser ini.')}catch(e){status('Gagal menyimpan background. Periksa ruang penyimpanan browser.')}}
- async function clear(k){if(!admin()){status('Hanya akun developer rayy yang bisa mengubah background.');return}try{await del(k);if(active===k){el.innerHTML='';el.style.backgroundImage='';active=''}status('Background '+k+' dihapus.')}catch(e){status('Gagal menghapus background.')}}
+ const validTheme=k=>k==='light'||k==='dark';
+ function sync(){const c=document.getElementById('bg_admin_controls');if(c)c.classList.toggle('hide',!isDev())}
+ function clearView(){el.innerHTML='';el.style.backgroundImage=''}
+ async function apply(k){
+   if(!validTheme(k))return;
+   clearView();const base=WK();if(!base)return;
+   const src=base+'/media/background/'+k+'?v='+Date.now();
+   try{
+     const r=await fetch(src,{method:'HEAD',cache:'no-store'});
+     if(!r.ok){if(r.status!==404)status('Background gagal dimuat (HTTP '+r.status+').');return}
+     const type=(r.headers.get('content-type')||'').split(';')[0].toLowerCase();
+     if(type==='video/mp4'){
+       const v=document.createElement('video');v.src=src;v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;v.setAttribute('aria-hidden','true');el.appendChild(v);v.play().catch(()=>{});
+     }else if(type==='image/jpeg'||type==='image/png'){el.style.backgroundImage='url("'+src+'")'}
+     else status('Format background tidak dikenali.');
+   }catch(e){status('Tidak bisa menghubungi server background.')}
+ }
+ async function pick(k,f){
+   if(!isDev()){status('Hanya akun developer rayy yang bisa mengganti background.');return}
+   if(!validTheme(k)){status('Tema background tidak valid.');return}
+   if(!f)return;
+   if(!['image/jpeg','image/png','video/mp4'].includes(f.type)){status('Format harus JPG, PNG, atau MP4.');return}
+   if(f.size>30*1024*1024){status('Ukuran maksimal 30 MB.');return}
+   const base=WK();if(!base){status('Worker belum terhubung.');return}
+   status('Mengunggah background '+k+'...');
+   try{
+     const r=await fetch(base+'/admin/background/'+k,{method:'PUT',headers:{'Authorization':'Bearer '+Auth.sess.tok,'Content-Type':f.type},body:f});
+     const j=await r.json().catch(()=>({}));
+     if(!r.ok||!j.ok)throw new Error(j.error||'Upload gagal (HTTP '+r.status+').');
+     await apply(k);status('Background '+k+' tersimpan dan tampil untuk semua pengunjung.');
+   }catch(e){status(e.message||'Gagal menyimpan background.')}
+ }
+ async function clear(k){
+   if(!isDev()){status('Hanya akun developer rayy yang bisa mengubah background.');return}
+   if(!validTheme(k)){status('Tema background tidak valid.');return}
+   const base=WK();if(!base){status('Worker belum terhubung.');return}
+   status('Menghapus background '+k+'...');
+   try{
+     const r=await fetch(base+'/admin/background/'+k,{method:'DELETE',headers:{'Authorization':'Bearer '+Auth.sess.tok}});
+     const j=await r.json().catch(()=>({}));
+     if(!r.ok||!j.ok)throw new Error(j.error||'Gagal menghapus (HTTP '+r.status+').');
+     await apply(k);status('Background '+k+' berhasil dihapus untuk semua pengunjung.');
+   }catch(e){status(e.message||'Gagal menghapus background.')}
+ }
  window.SiteBG={pick,clear,apply,sync};
- const oldRender=Auth.render.bind(Auth);Auth.render=function(){const v=oldRender.apply(this,arguments);sync();return v};
- sync();apply(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
-/* Restore background controls after the final admin panel renderer finishes. */
-(function(){
-  if(typeof Auth==='undefined'||!window.SiteBG)return;
-  const render=Auth.renderPanel.bind(Auth);
-  Auth.renderPanel=async function(){
-    await render();
-    if(!this.sess||this.sess.role!=='developer'||this.tabP!=='ui')return;
-    const p=document.getElementById('dp_b');
-    if(!p||document.getElementById('sitebg_admin_editor'))return;
-    p.insertAdjacentHTML('beforeend',
-      '<div id="sitebg_admin_editor" class="card" style="margin-top:18px;padding:16px;border:1px solid var(--line);box-shadow:none">'
-      +'<div class="ttl2" style="font-size:15px">Background halaman</div>'
-      +'<div class="form-hint" style="margin:0 0 12px">Khusus developer · JPG, PNG, atau MP4 · maksimal 30 MB · tersimpan di browser/perangkat ini</div>'
-      +'<div class="fl">Background tema Light</div>'
-      +'<label class="pick">'+ic('image')+'<span>Pilih JPG / PNG / MP4 untuk Light</span><input type="file" accept="image/jpeg,image/png,video/mp4" data-theme="light" onchange="SiteBG.pick(this.dataset.theme,this.files[0]);this.value=\'\'"></label>'
-      +'<button class="btn" style="width:100%;margin-top:7px" data-theme="light" onclick="SiteBG.clear(this.dataset.theme)">'+ic('trash')+'Hapus background Light</button>'
-      +'<div class="fl" style="margin-top:16px">Background tema Dark</div>'
-      +'<label class="pick">'+ic('image')+'<span>Pilih JPG / PNG / MP4 untuk Dark</span><input type="file" accept="image/jpeg,image/png,video/mp4" data-theme="dark" onchange="SiteBG.pick(this.dataset.theme,this.files[0]);this.value=\'\'"></label>'
-      +'<button class="btn" style="width:100%;margin-top:7px" data-theme="dark" onclick="SiteBG.clear(this.dataset.theme)">'+ic('trash')+'Hapus background Dark</button>'
-      +'<div class="hint" id="sitebg_status" style="margin-top:10px"></div>'
-      +'</div>');
-    SiteBG.sync();
-  };
-})();
-
+ const oldRender=Auth.render;Auth.render=function(){const v=oldRender.apply(this,arguments);sync();return v};
+ const theme=()=>document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+ sync();apply(theme());
+ new MutationObserver(()=>apply(theme())).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
 </script>
 </body>
