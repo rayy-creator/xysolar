@@ -170,6 +170,39 @@ export default {
       }
     }
 
+
+    /* ---------- support banner video ---------- */
+    if (path === '/admin/support-video' || path === '/media/support-banner.mp4') {
+      if (!env.MEDIA) return json({ ok: false, error: 'R2 bucket "MEDIA" belum dipasang di Worker.' }, 500);
+      if (req.method === 'PUT') {
+        if (!(await admin())) return json({ ok: false, error: 'Hanya developer rayy yang boleh mengubah banner Support.' }, 403);
+        const len = +req.headers.get('content-length') || 0;
+        if (!len) return json({ ok: false, error: 'Ukuran file tidak terbaca.' }, 411);
+        if (len > MAX_VIDEO) return json({ ok: false, error: 'Video maksimal 50 MB.' }, 413);
+        await env.MEDIA.put('support-banner.mp4', req.body, { httpMetadata: { contentType: 'video/mp4' } });
+        return json({ ok: true });
+      }
+      if (req.method === 'DELETE') {
+        if (!(await admin())) return json({ ok: false, error: 'Hanya developer rayy yang boleh mengubah banner Support.' }, 403);
+        await env.MEDIA.delete('support-banner.mp4');
+        return json({ ok: true });
+      }
+      if (req.method === 'GET') {
+        const o = await env.MEDIA.get('support-banner.mp4', { range: req.headers });
+        if (!o) return json({ ok: false, error: 'Belum ada video Support.' }, 404);
+        const h = new Headers(cors);
+        o.writeHttpMetadata(h);
+        h.set('etag', o.httpEtag); h.set('Accept-Ranges', 'bytes'); h.set('Cache-Control', 'public, max-age=3600');
+        if (o.range) {
+          h.set('Content-Range', `bytes ${o.range.offset}-${o.range.offset + o.range.length - 1}/${o.size}`);
+          h.set('Content-Length', String(o.range.length));
+          return new Response(o.body, { status: 206, headers: h });
+        }
+        h.set('Content-Length', String(o.size));
+        return new Response(o.body, { headers: h });
+      }
+    }
+
     /* ---------- downloader ---------- */
     if (req.method !== 'GET') return json({ ok: false, error: 'Method tidak didukung' }, 405);
     let t = (u.searchParams.get('t') || u.pathname.replace(/^\/+/, '').split('/')[0] || '').toLowerCase();
