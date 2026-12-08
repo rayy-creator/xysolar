@@ -1187,11 +1187,11 @@ function geminiForm(){
     <input id="g_otp" placeholder="Kode OTP 6 digit dari email" autocomplete="off" inputmode="numeric" maxlength="6">
   </div>
   <div class="hint" id="g_otpHint" style="display:none">Cek inbox/spam email, masukkan kode OTP 6 digit.</div>
-  ${Auth.lvl()<RL.resseler?`<div class="form-hint" style="margin-top:8px">${ic('lock')}Fitur ini khusus role <b>RESSELER</b> ke atas. ${Auth.sess?'Akun kamu role <b>'+__ae(RU(Auth.sess.role))+'</b>, belum cukup.':'Login dulu pakai akun RESSELER/OWNER/DEVELOPER.'}</div>`:''}`;
+  ${Auth.lvl()<2?`<div class="form-hint" style="margin-top:8px">${ic('lock')}Fitur ini khusus role <b>RESSELER</b> ke atas. ${Auth.sess?'Akun kamu role <b>'+__ae(RU(Auth.sess.role))+'</b>, belum cukup.':'Login dulu pakai akun RESSELER/OWNER/DEVELOPER.'}</div>`:''}`;
 }
 async function geminiPlus(){
-  if(Auth.lvl()<RL.resseler){
-    throw new Error('Gemini Plus cuma buat role RESSELER ke atas. '+(Auth.sess?('Akun kamu role '+RU(Auth.sess.role)+' — upgrade dulu.'):'Login dulu pakai akun RESSELER ke atas.'));
+  if(Auth.lvl()<2){
+    throw new Error('Gemini Plus cuma buat role DEVELOPER. '+(Auth.sess?('Akun kamu role '+RU(Auth.sess.role)+' — upgrade dulu.'):'Login dulu pakai akun DEVELOPER.'));
   }
   const email=($('g_email').value||'').trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Email tidak valid.');
@@ -2447,7 +2447,7 @@ const encryptForm=()=>{
     <button type="button" class="sg2 on" onclick="pickEncAct(this,'encrypt')">${ic('lock')}Encrypt</button>
     <button type="button" class="sg2" onclick="pickEncAct(this,'decrypt')">${ic('unlock')}Decrypt ${ic('lock')}</button>
   </div>
-  ${Auth.lvl()<RL.owner?`<div class="form-hint" style="margin-top:6px">${ic('lock')}Decrypt cuma buat role <b>OWNER</b> ke atas. ${Auth.sess?'Akun kamu role <b>'+__ae(RU(Auth.sess.role))+'</b>, belum cukup.':'Kamu belum login.'} Encrypt tetap bebas dipakai siapa aja.</div>`:''}
+  ${Auth.lvl()<2?`<div class="form-hint" style="margin-top:6px">${ic('lock')}Decrypt cuma buat role <b>OWNER</b> ke atas. ${Auth.sess?'Akun kamu role <b>'+__ae(RU(Auth.sess.role))+'</b>, belum cukup.':'Kamu belum login.'} Encrypt tetap bebas dipakai siapa aja.</div>`:''}
   <div class="fl" style="margin-top:14px">Metode enkripsi</div>
   <div class="seg2">
     <button type="button" class="sg2 on" onclick="pickEncMode(this,'base64')">Base64</button>
@@ -2495,8 +2495,8 @@ function encRunnable(i,mode,kind){
 }
 async function encrypt(){
   const mode=window._encMode||'base64',act=window._encAct||'encrypt';
-  if(act==='decrypt'&&Auth.lvl()<RL.owner){
-    throw new Error('Decrypt cuma buat role OWNER ke atas. Login dulu pakai akun role OWNER/DEVELOPER buat pakai fitur ini — Encrypt tetap bisa dipakai bebas.');
+  if(act==='decrypt'&&Auth.lvl()<2){
+    throw new Error('Decrypt cuma buat role DEVELOPER. Login dulu pakai akun role OWNER/DEVELOPER buat pakai fitur ini — Encrypt tetap bisa dipakai bebas.');
   }
   if(!ENCRYPT_RELAY)throw new Error('Alamat Worker encrypt belum diisi. Deploy worker-encrypt.js lalu isi ENCRYPT_RELAY di bagian atas script.');
   const fl=$('e_file').files&&$('e_file').files[0];
@@ -3139,7 +3139,7 @@ const Auth={
     if(this.unlimited())return true;
     const u=this.used();
     if(u>=(this.sess?10:5)){
-      const out=$('out');if(out)out.innerHTML=`<div class="err"><svg class="ic"><use href="#i-alert"/></svg><div>Batas harian ${this.sess?'role <b>USER</b> (10x/hari)':'tamu (5x/hari)'} sudah habis.<br><span style="font-size:12px;color:var(--muted)">Login dengan role <b>FREE UPDATE</b> ke atas untuk akses tanpa batas, atau coba lagi besok.</span></div></div>`;
+      const out=$('out');if(out)out.innerHTML=`<div class="err"><svg class="ic"><use href="#i-alert"/></svg><div>Batas harian ${this.sess?'role <b>PENGUNJUNG</b> (10x/hari)':'tamu (5x/hari)'} sudah habis.<br><span style="font-size:12px;color:var(--muted)">Login dengan role <b>FREE UPDATE</b> ke atas untuk akses tanpa batas, atau coba lagi besok.</span></div></div>`;
       return false;
     }
     LS.set(this.dayKey(),String(u+1));
@@ -3375,7 +3375,7 @@ const NT_TPL=[
   {t:'update',title:'Fitur Baru Sudah Rilis',msg:'Ada fitur baru di Tools Shiroxy. Muat ulang halaman biar semua pembaruan ke-load, lalu cek daftar tools-nya.'},
   {t:'sistem',title:'Maintenance Sebentar',msg:'Sebagian tools bakal kurang stabil karena lagi diperbaiki. Coba lagi beberapa menit lagi ya, makasih sudah sabar.'},
   {t:'pengumuman',title:'Server Lagi Gangguan',msg:'Beberapa API downloader lagi error. Lagi dibenerin, nanti kabar baiknya muncul di sini.'},
-  {t:'pengumuman',title:'Upgrade Role Tersedia',msg:'Mau pakai tools tanpa batas harian? Hubungi admin lewat menu Bantuan buat upgrade ke FREE UPDATE atau RESSELER.'}
+  {t:'pengumuman',title:'Upgrade Role Tersedia',msg:'Mau pakai tools tanpa batas harian? Hubungi admin lewat menu Bantuan buat upgrade ke DEVELOPER.'}
 ];
 const NT_NEW_DAYS=7;
 function ntDate(ts){
@@ -3624,7 +3624,7 @@ window.__shxEnd=1;
       const who=this.sess
         ?('role <b>'+String(this.sess.role).toUpperCase()+'</b> (10x/hari)')
         :'tamu (5x/hari)';
-      if(out)out.innerHTML='<div class="err"><svg class="ic"><use href="#i-alert"/></svg><div>Batas harian '+who+' sudah habis.<br><span style="font-size:12px;color:var(--muted)">Daftar akun gratis untuk 10x/hari, atau login role FREE UPDATE ke atas untuk tanpa batas.</span></div></div>';
+      if(out)out.innerHTML='<div class="err"><svg class="ic"><use href="#i-alert"/></svg><div>Batas harian '+who+' sudah habis.<br><span style="font-size:12px;color:var(--muted)">Akun pengunjung mendapat 10x/hari, atau login role DEVELOPER untuk tanpa batas.</span></div></div>';
       return false;
     }
     try{localStorage.setItem(this.dayKey(),String(u+1))}catch(e){}
