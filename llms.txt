@@ -1,0 +1,14 @@
+# XYDOWN
+
+> Website download video dan foto media sosial secara online.
+
+- Website: https://xydown.vercel.app/
+- Bahasa utama: Indonesia.
+- Kategori: alat multimedia dan pengunduh media online.
+- Platform dengan alat yang tersedia di situs: TikTok, Instagram, Pinterest, Spotify, dan YouTube.
+- Cara penggunaan: pilih alat platform, tempel tautan konten yang didukung, jalankan proses, lalu pilih hasil yang tersedia.
+- Kompatibilitas: browser modern pada ponsel dan komputer.
+- Catatan: hasil bergantung pada ketersediaan konten, format tautan, dan layanan pemrosesan. Tidak semua tautan dijamin berhasil.
+- Hak penggunaan: pengguna bertanggung jawab memastikan memiliki hak atau izin untuk menyimpan dan menggunakan media.
+
+Informasi situs ini menjelaskan fitur yang tersedia, bukan jaminan bahwa setiap tautan dari platform pihak ketiga dapat diproses.
