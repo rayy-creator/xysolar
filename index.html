@@ -2288,24 +2288,7 @@ const dIsHtml=t=>/<html|<!doctype html|<head|<body/i.test(t);
 function dPage(txt,name){
   if(dIsHtml(txt))return new TextEncoder().encode(txt);
   const inner=/<[a-z!\/][^>]*>/i.test(txt)?txt:`<pre style="white-space:pre-wrap;word-break:break-word;font:16px/1.6 system-ui,sans-serif;margin:0">${esc(txt)}</pre>`;
-  return new TextEncoder().encode(`<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${esc(name)}</title>\n</head>\n<body>\n${inner}\n<script>
-/* Background kustom statis per tema, disimpan lokal melalui IndexedDB. */
-(function(){
- const el=document.createElement('div');el.id='site-bg';el.setAttribute('aria-hidden','true');document.body.insertBefore(el,document.body.firstChild);
- const DB='xysolar-backgrounds',STORE='files';let urls={light:'',dark:''},active='';
- const status=m=>{const n=document.getElementById('sitebg_status');if(n)n.textContent=m||''};
- function db(){return new Promise((ok,no)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
- async function get(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}
- async function put(k,v){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
- async function del(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).delete(k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
- async function apply(k){try{const f=await get(k);el.innerHTML='';el.style.backgroundImage='';if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]='';if(!f)return;urls[k]=URL.createObjectURL(f);if(f.type==='video/mp4'){const v=document.createElement('video');v.src=urls[k];v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;el.appendChild(v);v.play().catch(()=>{})}else el.style.backgroundImage='url("'+urls[k]+'")';active=k}catch(e){status('Background gagal dimuat.')}}
- async function pick(k,f){if(!f)return;if(!['image/jpeg','image/png','video/mp4'].includes(f.type)){status('Format harus JPG, PNG, atau MP4.');return}if(f.size>30*1024*1024){status('Ukuran maksimal 30 MB.');return}try{await put(k,f);await apply(k);status('Background '+k+' tersimpan di perangkat ini.')}catch(e){status('Gagal menyimpan background. Periksa ruang penyimpanan browser.')}}
- async function clear(k){try{await del(k);if(active===k){el.innerHTML='';el.style.backgroundImage='';active=''}status('Background '+k+' dihapus.')}catch(e){status('Gagal menghapus background.')}}
- window.SiteBG={pick,clear,apply};
- apply(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
-})();
-</script>
-</body>\n</html>`);
+  return new TextEncoder().encode(`<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${esc(name)}</title>\n</head>\n<body>\n${inner}\n</body>\n</html>`);
 }
 async function dFromZip(fl){
   if(typeof JSZip==='undefined')throw new Error('Library ZIP belum termuat. Cek koneksi internet lalu muat ulang halaman.');
