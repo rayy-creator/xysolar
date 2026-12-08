@@ -4196,6 +4196,9 @@ Notif.poll=async function(){
   if(this.open)this.renderList();
   else if(this.unread()>before&&!( 'Notification' in window&&Notification.permission==='granted'&&document.hidden))this.toast();
 };
+if(!window.__xyNotifPollTimer)window.__xyNotifPollTimer=setInterval(()=>{if(window.Notif)Notif.poll()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.Notif)Notif.poll()});
+
 
 if(Auth.sess&&(!Auth.sess.tok||Date.now()>(Auth.sess.te||0))){Auth.sess=null;try{localStorage.removeItem('shx_sess')}catch(e){}}
 Auth.render();
