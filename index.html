@@ -4139,7 +4139,7 @@ Auth.render();
  document.body.insertBefore(el,document.body.firstChild);
  const DB='xysolar-backgrounds',STORE='files';let urls={light:'',dark:''},active='';
  const admin=()=>!!(window.Auth&&Auth.sess&&Auth.sess.role==='developer');
- const status=m=>{const n=document.getElementById('sitebg_status');if(n)n.textContent=m||''};
+ const status=m=>{document.querySelectorAll('#sitebg_status,#sitebg_status_admin').forEach(n=>n.textContent=m||'')};
  function sync(){const c=document.getElementById('bg_admin_controls');if(c)c.classList.toggle('hide',!admin())}
  function db(){return new Promise((ok,no)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
  async function get(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}
@@ -4151,6 +4151,30 @@ Auth.render();
  window.SiteBG={pick,clear,apply,sync};
  const oldRender=Auth.render.bind(Auth);Auth.render=function(){const v=oldRender.apply(this,arguments);sync();return v};
  sync();apply(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
+/* Restore background editor directly inside Admin > Web. */
+(function(){
+  if(typeof Auth==='undefined'||!window.SiteBG)return;
+  const base=Auth.viewUI.bind(Auth);
+  Auth.viewUI=function(){
+    base();
+    const p=document.getElementById('dp_b');
+    if(!p||!Auth.sess||Auth.sess.role!=='developer')return;
+    p.insertAdjacentHTML('beforeend',
+      '<div class="card" style="margin-top:18px;padding:16px;border:1px solid var(--line);box-shadow:none">'
+      +'<div class="ttl2" style="font-size:15px">Background halaman</div>'
+      +'<div class="form-hint" style="margin:0 0 12px">Khusus developer · JPG, PNG, atau MP4 · maksimal 30 MB · tersimpan di browser/perangkat ini</div>'
+      +'<div class="fl">Background tema Light</div>'
+      +'<label class="pick">'+ic('image')+'<span>Pilih JPG / PNG / MP4 untuk Light</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick(\\'light\\',this.files[0]);this.value=\\'\\'"></label>'
+      +'<button class="btn" style="width:100%;margin-top:7px" onclick="SiteBG.clear(\\'light\\')">'+ic('trash')+'Hapus background Light</button>'
+      +'<div class="fl" style="margin-top:16px">Background tema Dark</div>'
+      +'<label class="pick">'+ic('image')+'<span>Pilih JPG / PNG / MP4 untuk Dark</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick(\\'dark\\',this.files[0]);this.value=\\'\\'"></label>'
+      +'<button class="btn" style="width:100%;margin-top:7px" onclick="SiteBG.clear(\\'dark\\')">'+ic('trash')+'Hapus background Dark</button>'
+      +'<div class="hint" id="sitebg_status_admin" style="margin-top:10px"></div>'
+      +'</div>');
+    SiteBG.sync();
+  };
+})();
+
 })();
 </script>
 </body>
