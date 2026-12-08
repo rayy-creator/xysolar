@@ -203,50 +203,92 @@ export default {
       }
     }
 
-    /* ---------- shared site background (R2) ---------- */
+    /* ---------- shared site background (GitHub public repository) ---------- */
     const bgMatch = path.match(/^\/(admin|media)\/background\/(light|dark)$/);
     if (bgMatch) {
-      const scope = bgMatch[1], theme = bgMatch[2], key = 'site-background-' + theme;
-      if (!env.MEDIA) return json({ ok: false, error: 'R2 bucket "MEDIA" belum dipasang di Worker.' }, 500);
+      const scope = bgMatch[1], theme = bgMatch[2];
+      const repo = 'rayy-creator/xysolar', branch = 'main';
+      const manifestPath = 'backgrounds/manifest.json';
+      const api = 'https://api.github.com/repos/' + repo + '/contents/';
+      const raw = 'https://raw.githubusercontent.com/' + repo + '/' + branch + '/';
+      const ghHeaders = { 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Authorization': 'Bearer ' + (env.GITHUB_TOKEN || '') };
+      const ghRead = async (p) => {
+        const r = await fetch(api + p + '?ref=' + branch, { headers: ghHeaders });
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error('GitHub read failed: ' + r.status);
+        return r.json();
+      };
+      const ghWrite = async (p, content, message, sha) => {
+        const r = await fetch(api + p, { method: 'PUT', headers: { ...ghHeaders, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, content, branch, ...(sha ? { sha } : {}) }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.message || ('GitHub write failed: ' + r.status));
+        return j;
+      };
+      const ghDelete = async (p, sha) => {
+        const r = await fetch(api + p, { method: 'DELETE', headers: { ...ghHeaders, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: 'Remove site background ' + theme, sha, branch }) });
+        if (!r.ok && r.status !== 404) throw new Error('GitHub delete failed: ' + r.status);
+      };
       if (scope === 'admin' && (req.method === 'PUT' || req.method === 'DELETE')) {
         const session = await admin();
-        if (!session || String(session.u || '').toLowerCase() !== 'rayy') {
-          return json({ ok: false, error: 'Hanya developer rayy yang boleh mengubah background.' }, 403);
-        }
-        if (req.method === 'PUT') {
-          const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-          if (!['image/jpeg', 'image/png', 'video/mp4'].includes(type)) return json({ ok: false, error: 'Format harus JPG, PNG, atau MP4.' }, 415);
-          const len = Number(req.headers.get('content-length') || 0);
-          if (!len) return json({ ok: false, error: 'Ukuran file tidak terbaca.' }, 411);
-          if (len > MAX_BACKGROUND) return json({ ok: false, error: 'Ukuran background maksimal 30 MB.' }, 413);
-          await env.MEDIA.put(key, req.body, {
-            httpMetadata: { contentType: type, cacheControl: 'public, max-age=3600' },
-            customMetadata: { theme: theme, updatedBy: 'rayy', updatedAt: String(Date.now()) }
-          });
-          return json({ ok: true, theme: theme, type: type });
-        }
-        await env.MEDIA.delete(key);
-        return json({ ok: true, theme: theme });
+        if (!session || String(session.u || '').toLowerCase() !== 'rayy') return json({ ok: false, error: 'Hanya developer rayy yang boleh mengubah background.' }, 403);
+        if (!env.GITHUB_TOKEN) return json({ ok: false, error: 'Secret GITHUB_TOKEN belum dipasang di Worker.' }, 500);
+        try {
+          const manifestFile = await ghRead(manifestPath);
+          let manifest = {};
+          if (manifestFile) {
+            const decoded = atob(manifestFile.content.replace(/\n/g, ''));
+            manifest = JSON.parse(decodeURIComponent(escape(decoded)));
+          }
+          if (req.method === 'DELETE') {
+            if (manifest[theme]?.path) {
+              const old = await ghRead(manifest[theme].path);
+              if (old?.sha) await ghDelete(manifest[theme].path, old.sha);
+            }
+            delete manifest[theme];
+          } else {
+            const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+            const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'video/mp4': 'mp4' })[type];
+            if (!ext) return json({ ok: false, error: 'Format harus JPG, PNG, atau MP4.' }, 415);
+            const data = await req.arrayBuffer();
+            if (!data.byteLength) return json({ ok: false, error: 'File kosong.' }, 400);
+            if (data.byteLength > MAX_BACKGROUND) return json({ ok: false, error: 'Ukuran background maksimal 30 MB.' }, 413);
+            const binary = String.fromCharCode(...new Uint8Array(data));
+            const content = btoa(binary);
+            const filePath = 'backgrounds/' + theme + '.' + ext;
+            const existing = await ghRead(filePath);
+            await ghWrite(filePath, content, 'Update ' + theme + ' site background', existing?.sha);
+            if (manifest[theme]?.path && manifest[theme].path !== filePath) {
+              const old = await ghRead(manifest[theme].path);
+              if (old?.sha) await ghDelete(manifest[theme].path, old.sha);
+            }
+            manifest[theme] = { path: filePath, type, updatedAt: new Date().toISOString() };
+          }
+          const oldManifest = await ghRead(manifestPath);
+          const manifestText = JSON.stringify(manifest, null, 2);
+          const manifestBase64 = btoa(unescape(encodeURIComponent(manifestText)));
+          await ghWrite(manifestPath, manifestBase64, 'Update public site backgrounds manifest', oldManifest?.sha);
+          return json({ ok: true, theme });
+        } catch (e) { return json({ ok: false, error: e.message || 'GitHub operation failed.' }, 502); }
       }
       if (scope === 'media' && (req.method === 'GET' || req.method === 'HEAD')) {
-        const o = await env.MEDIA.get(key, req.method === 'GET' ? { range: req.headers } : undefined);
-        if (!o) return json({ ok: false, error: 'Background belum dipasang.' }, 404);
-        const h = new Headers(cors);
-        o.writeHttpMetadata(h);
-        h.set('etag', o.httpEtag);
-        h.set('Accept-Ranges', 'bytes');
-        h.set('Cache-Control', 'public, max-age=3600');
-        if (req.method === 'HEAD') {
-          h.set('Content-Length', String(o.size));
-          return new Response(null, { headers: h });
-        }
-        if (o.range) {
-          h.set('Content-Range', 'bytes ' + o.range.offset + '-' + (o.range.offset + o.range.length - 1) + '/' + o.size);
-          h.set('Content-Length', String(o.range.length));
-          return new Response(o.body, { status: 206, headers: h });
-        }
-        h.set('Content-Length', String(o.size));
-        return new Response(o.body, { headers: h });
+        try {
+          const r = await fetch(raw + manifestPath, { cf: { cacheTtl: 30 } });
+          if (!r.ok) return json({ ok: false, error: 'Background belum dipasang.' }, 404);
+          const manifest = await r.json();
+          const item = manifest[theme];
+          if (!item?.path) return json({ ok: false, error: 'Background belum dipasang.' }, 404);
+          const media = await fetch(raw + item.path, { headers: req.headers.get('Range') ? { Range: req.headers.get('Range') } : {}, cf: { cacheTtl: 60 } });
+          if (!media.ok && media.status !== 206) return json({ ok: false, error: 'File background tidak ditemukan.' }, 404);
+          const headers = new Headers(cors);
+          headers.set('Content-Type', item.type || media.headers.get('Content-Type') || 'application/octet-stream');
+          headers.set('Cache-Control', 'public, max-age=60');
+          for (const k of ['Content-Length', 'Content-Range', 'Accept-Ranges', 'ETag']) {
+            const v = media.headers.get(k); if (v) headers.set(k, v);
+          }
+          return new Response(req.method === 'HEAD' ? null : media.body, { status: media.status, headers });
+        } catch (e) { return json({ ok: false, error: e.message || 'Gagal mengambil background GitHub.' }, 502); }
       }
       return json({ ok: false, error: 'Method tidak didukung.' }, 405);
     }
