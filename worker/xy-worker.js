@@ -25,7 +25,7 @@ const EP = {
 };
 const endpoint = (env, t) => env['API_' + t.toUpperCase()] && /^https:\/\//.test(env['API_' + t.toUpperCase()]) ? env['API_' + t.toUpperCase()] : UP + EP[t].p;
 const ALIAS = { 'pinterest-downloader': 'pinterest', ig: 'instagram', tt: 'tiktok', yt: 'youtube', sp: 'spotify' };
-const MAX_VIDEO = 50 * 1048576, MAX_SETTINGS = 3 * 1048576, WEEK = 7 * 864e5;
+const MAX_VIDEO = 50 * 1048576, MAX_BACKGROUND = 30 * 1048576, MAX_SETTINGS = 3 * 1048576, WEEK = 7 * 864e5;
 const te = new TextEncoder(), td = new TextDecoder();
 // Login admin: isi secret ADMIN_USER / ADMIN_PASS di Cloudflare (disarankan). Kalau kosong, dipakai bawaan ini - GANTI.
 const AU = () => 'rayy', AP = (env) => String(env.ADMIN_PASS || '1029384756');
@@ -59,7 +59,7 @@ export default {
   async fetch(req, env) {
     const cors = {
       'Access-Control-Allow-Origin': env.ALLOW_ORIGIN || '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       'Access-Control-Max-Age': '86400',
       Vary: 'Origin',
@@ -201,6 +201,54 @@ export default {
         h.set('Content-Length', String(o.size));
         return new Response(o.body, { headers: h });
       }
+    }
+
+    /* ---------- shared site background (R2) ---------- */
+    const bgMatch = path.match(/^\/(admin|media)\/background\/(light|dark)$/);
+    if (bgMatch) {
+      const scope = bgMatch[1], theme = bgMatch[2], key = 'site-background-' + theme;
+      if (!env.MEDIA) return json({ ok: false, error: 'R2 bucket "MEDIA" belum dipasang di Worker.' }, 500);
+      if (scope === 'admin' && (req.method === 'PUT' || req.method === 'DELETE')) {
+        const session = await admin();
+        if (!session || String(session.u || '').toLowerCase() !== 'rayy') {
+          return json({ ok: false, error: 'Hanya developer rayy yang boleh mengubah background.' }, 403);
+        }
+        if (req.method === 'PUT') {
+          const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+          if (!['image/jpeg', 'image/png', 'video/mp4'].includes(type)) return json({ ok: false, error: 'Format harus JPG, PNG, atau MP4.' }, 415);
+          const len = Number(req.headers.get('content-length') || 0);
+          if (!len) return json({ ok: false, error: 'Ukuran file tidak terbaca.' }, 411);
+          if (len > MAX_BACKGROUND) return json({ ok: false, error: 'Ukuran background maksimal 30 MB.' }, 413);
+          await env.MEDIA.put(key, req.body, {
+            httpMetadata: { contentType: type, cacheControl: 'public, max-age=3600' },
+            customMetadata: { theme: theme, updatedBy: 'rayy', updatedAt: String(Date.now()) }
+          });
+          return json({ ok: true, theme: theme, type: type });
+        }
+        await env.MEDIA.delete(key);
+        return json({ ok: true, theme: theme });
+      }
+      if (scope === 'media' && (req.method === 'GET' || req.method === 'HEAD')) {
+        const o = await env.MEDIA.get(key, req.method === 'GET' ? { range: req.headers } : undefined);
+        if (!o) return json({ ok: false, error: 'Background belum dipasang.' }, 404);
+        const h = new Headers(cors);
+        o.writeHttpMetadata(h);
+        h.set('etag', o.httpEtag);
+        h.set('Accept-Ranges', 'bytes');
+        h.set('Cache-Control', 'public, max-age=3600');
+        if (req.method === 'HEAD') {
+          h.set('Content-Length', String(o.size));
+          return new Response(null, { headers: h });
+        }
+        if (o.range) {
+          h.set('Content-Range', 'bytes ' + o.range.offset + '-' + (o.range.offset + o.range.length - 1) + '/' + o.size);
+          h.set('Content-Length', String(o.range.length));
+          return new Response(o.body, { status: 206, headers: h });
+        }
+        h.set('Content-Length', String(o.size));
+        return new Response(o.body, { headers: h });
+      }
+      return json({ ok: false, error: 'Method tidak didukung.' }, 405);
     }
 
     /* ---------- downloader ---------- */
