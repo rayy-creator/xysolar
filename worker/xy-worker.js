@@ -254,7 +254,9 @@ export default {
             const data = await req.arrayBuffer();
             if (!data.byteLength) return json({ ok: false, error: 'File kosong.' }, 400);
             if (data.byteLength > MAX_BACKGROUND) return json({ ok: false, error: 'Ukuran background maksimal 30 MB.' }, 413);
-            const binary = String.fromCharCode(...new Uint8Array(data));
+            const bytes = new Uint8Array(data);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
             const content = btoa(binary);
             const filePath = 'backgrounds/' + theme + '.' + ext;
             const existing = await ghRead(filePath);
