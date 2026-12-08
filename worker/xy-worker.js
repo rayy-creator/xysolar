@@ -28,7 +28,7 @@ const ALIAS = { 'pinterest-downloader': 'pinterest', ig: 'instagram', tt: 'tikto
 const MAX_VIDEO = 50 * 1048576, MAX_SETTINGS = 3 * 1048576, WEEK = 7 * 864e5;
 const te = new TextEncoder(), td = new TextDecoder();
 // Login admin: isi secret ADMIN_USER / ADMIN_PASS di Cloudflare (disarankan). Kalau kosong, dipakai bawaan ini - GANTI.
-const AU = (env) => String(env.ADMIN_USER || 'rayy').trim(), AP = (env) => String(env.ADMIN_PASS || '1029384756');
+const AU = () => 'rayy', AP = (env) => String(env.ADMIN_PASS || '1029384756');
 
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const ub64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -129,7 +129,7 @@ export default {
       let data;
       try { data = JSON.parse(raw); } catch { return json({ ok: false, error: 'JSON notifikasi tidak valid.' }, 400); }
       if (!data || !Array.isArray(data.items)) return json({ ok: false, error: 'Format harus memiliki items[].' }, 400);
-      const allowed = ['all', 'developer', 'owner', 'moderator', 'resseler', 'free update', 'user'];
+      const allowed = ['all', 'developer', 'visitor'];
       const items = data.items.slice(0, 100).filter(n =>
         n && typeof n.id === 'string' && typeof n.title === 'string' &&
         typeof n.msg === 'string' && n.id.length <= 80 && n.title.trim().length > 0
