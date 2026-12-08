@@ -3,35 +3,49 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="XYDOWN adalah layanan pengunduh media online untuk layanan yang didukung, termasuk TikTok, Instagram, Spotify, Pinterest, dan YouTube. Akses fitur pengunduhan melalui satu halaman dengan proses yang praktis.">
-<meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="googlebot" content="index, follow">
+<meta name="description" content="XYDOWN adalah website download video dan foto media sosial secara online. Unduh video TikTok, Instagram Reels, foto dan video Pinterest, serta media dari layanan lain yang tersedia.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 <link rel="canonical" href="https://xydown.vercel.app/">
 <link rel="icon" type="image/svg+xml" href="/xy-favicon.svg?v=1">
 <link rel="apple-touch-icon" href="/xy-favicon.svg?v=1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XYDOWN">
+<meta property="og:title" content="XYDOWN — Website Download Video dan Foto Media Sosial">
+<meta property="og:description" content="Download video TikTok, Instagram Reels, foto dan video Pinterest, serta media dari layanan yang tersedia di XYDOWN.">
+<meta property="og:url" content="https://xydown.vercel.app/">
 <meta property="og:image" content="https://xydown.vercel.app/xy-preview.svg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="XYDOWN — Pengunduh Media Online">
+<meta property="og:image:alt" content="XYDOWN — Website Download Video dan Foto Media Sosial">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="XYDOWN — Website Download Video dan Foto Media Sosial">
+<meta name="twitter:description" content="Layanan download video dan foto media sosial secara online melalui XYDOWN.">
 <meta name="twitter:image" content="https://xydown.vercel.app/xy-preview.svg">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="XYDOWN">
-<meta property="og:title" content="XYDOWN — Pengunduh Media Online">
-<meta property="og:description" content="Akses layanan pengunduh media dari platform yang didukung melalui XYDOWN.">
-<meta property="og:url" content="https://xydown.vercel.app/">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="XYDOWN — Pengunduh Media Online">
-<meta name="twitter:description" content="Layanan pengunduh media online untuk platform yang didukung.">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "XYDOWN",
-  "url": "https://xydown.vercel.app/",
-  "applicationCategory": "UtilitiesApplication",
-  "operatingSystem": "Any",
-  "description": "Layanan pengunduh media online untuk platform yang didukung, termasuk TikTok, Instagram, Spotify, Pinterest, dan YouTube."
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://xydown.vercel.app/#website",
+      "name": "XYDOWN",
+      "url": "https://xydown.vercel.app/",
+      "inLanguage": "id-ID",
+      "description": "Website download video dan foto media sosial secara online."
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://xydown.vercel.app/#app",
+      "name": "XYDOWN",
+      "url": "https://xydown.vercel.app/",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript and a modern web browser",
+      "inLanguage": "id-ID",
+      "description": "Website untuk mengunduh video TikTok, Instagram Reels, foto dan video Pinterest, serta media dari layanan lain yang tersedia."
+    }
+  ]
 }
 </script>
 <meta name="theme-color" content="#181b22">
@@ -220,7 +234,7 @@ async function shiroxySend(){
 }
 
 </script>
-<title>XYDOWN — Pengunduh Video TikTok, Instagram & Media Online</title>
+<title>XYDOWN — Website Download Video dan Foto Media Sosial</title>
 <script>
 /* ===== Warna & outline (V1.1): dibaca sebelum render supaya tidak kedip ===== */
 window.SHXC=(function(){
@@ -2333,7 +2347,35 @@ const dIsHtml=t=>/<html|<!doctype html|<head|<body/i.test(t);
 function dPage(txt,name){
   if(dIsHtml(txt))return new TextEncoder().encode(txt);
   const inner=/<[a-z!\/][^>]*>/i.test(txt)?txt:`<pre style="white-space:pre-wrap;word-break:break-word;font:16px/1.6 system-ui,sans-serif;margin:0">${esc(txt)}</pre>`;
-  return new TextEncoder().encode(`<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${esc(name)}</title>\n</head>\n<body>\n${inner}\n</body>\n</html>`);
+  return new TextEncoder().encode(`<!DOCTYPE html>\n<html lang="id">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>${esc(name)}</title>\n</head>\n<body>\n${inner}\n
+<section id="xydown-search-info" aria-labelledby="xydown-search-title" style="max-width:920px;margin:32px auto 24px;padding:22px 18px;border:1px solid var(--line,rgba(128,128,128,.25));border-radius:18px;background:var(--card,transparent);color:var(--text,inherit);line-height:1.7">
+  <h1 id="xydown-search-title" style="font-size:clamp(20px,4vw,28px);margin:0 0 10px">XYDOWN — Website Download Video dan Foto Media Sosial</h1>
+  <p>XYDOWN merupakan website pengunduh media online yang menyediakan akses ke alat download dari tautan platform yang didukung. Pengguna dapat membuka alat yang tersedia, menempelkan tautan media, lalu mengikuti pilihan hasil yang ditampilkan.</p>
+  <h2 style="font-size:18px;margin:18px 0 8px">Layanan download yang tersedia</h2>
+  <ul style="padding-left:22px;margin:0">
+    <li><strong>Download TikTok:</strong> mengambil video, audio, atau foto/slide dari tautan TikTok yang didukung.</li>
+    <li><strong>Download Instagram:</strong> mengambil Reels, video, postingan, dan carousel yang didukung.</li>
+    <li><strong>Download Pinterest:</strong> mengambil foto dan video dari tautan Pinterest yang didukung.</li>
+    <li><strong>Download Spotify:</strong> alat pengunduh audio dari tautan Spotify yang tersedia di situs.</li>
+    <li><strong>Download YouTube:</strong> alat pemrosesan tautan YouTube yang tersedia di situs.</li>
+  </ul>
+  <h2 style="font-size:18px;margin:18px 0 8px">Cara menggunakan XYDOWN</h2>
+  <ol style="padding-left:22px;margin:0">
+    <li>Pilih alat download sesuai platform.</li>
+    <li>Salin tautan konten dari platform sumber.</li>
+    <li>Tempel tautan pada kolom yang tersedia dan jalankan prosesnya.</li>
+    <li>Pilih hasil yang ditampilkan jika proses berhasil.</li>
+  </ol>
+  <h2 style="font-size:18px;margin:18px 0 8px">Pertanyaan umum</h2>
+  <h3 style="font-size:16px;margin:12px 0 4px">Apa itu XYDOWN?</h3>
+  <p>XYDOWN adalah website yang mengumpulkan alat download media online untuk sejumlah platform dalam satu halaman.</p>
+  <h3 style="font-size:16px;margin:12px 0 4px">Apakah XYDOWN bisa digunakan di HP?</h3>
+  <p>Ya. Website dapat dibuka melalui browser modern di ponsel maupun komputer.</p>
+  <h3 style="font-size:16px;margin:12px 0 4px">Mengapa tautan tertentu tidak bisa diproses?</h3>
+  <p>Ketersediaan hasil bergantung pada platform sumber, jenis tautan, dan layanan pemrosesan yang digunakan. Tidak semua konten atau tautan selalu dapat diakses.</p>
+  <p style="font-size:13px;opacity:.78;margin:16px 0 0">Gunakan media yang Anda miliki atau yang izinnya Anda peroleh. Hormati hak cipta dan ketentuan masing-masing platform.</p>
+</section>
+</body>\n</html>`);
 }
 async function dFromZip(fl){
   if(typeof JSZip==='undefined')throw new Error('Library ZIP belum termuat. Cek koneksi internet lalu muat ulang halaman.');
