@@ -924,7 +924,8 @@ input[type=color]{width:46px;height:44px;border:2px solid var(--line);border-rad
       <button class="sg2" id="th_light" onclick="setTheme('light')"><svg class="ic"><use href="#i-sun"/></svg>Terang</button>
       <button class="sg2" id="th_dark" onclick="setTheme('dark')"><svg class="ic"><use href="#i-moon"/></svg>Gelap</button>
     </div>
-    <div class="form-hint" style="margin-top:14px">Background halaman (JPG, PNG, atau MP4 · maks. 30 MB)</div>
+    <div id="bg_admin_controls" class="hide">
+    <div class="form-hint" style="margin-top:14px">Background halaman (khusus admin · JPG, PNG, atau MP4 · maks. 30 MB)</div>
     <div class="fl">Background tema terang</div>
     <label class="pick"><svg class="ic"><use href="#i-image"/></svg><span>Pilih background light</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick('light',this.files[0]);this.value=''"></label>
     <div class="edb" style="margin-top:7px"><button class="btn" onclick="SiteBG.clear('light')">Hapus background light</button></div>
@@ -932,6 +933,7 @@ input[type=color]{width:46px;height:44px;border:2px solid var(--line);border-rad
     <label class="pick"><svg class="ic"><use href="#i-image"/></svg><span>Pilih background dark</span><input type="file" accept="image/jpeg,image/png,video/mp4" hidden onchange="SiteBG.pick('dark',this.files[0]);this.value=''"></label>
     <div class="edb" style="margin-top:7px"><button class="btn" onclick="SiteBG.clear('dark')">Hapus background dark</button></div>
     <div class="hint" id="sitebg_status" style="margin-top:8px"></div>
+    </div>
   </div>
   <div class="mi" id="mi_clr" onclick="acc('clr')"><svg class="ic"><use href="#i-palette"/></svg>Warna<svg class="ic ch"><use href="#i-chev"/></svg></div>
   <div class="mb" id="acc_clr">
@@ -4114,6 +4116,28 @@ Auth.loadDB=async function(){return null};Auth.pp=function(){return''};
 Notif.verifyDev=async function(){if(!Auth.sess||!Auth.sess.tok||Date.now()>(Auth.sess.te||0))throw new Error('Sesi habis, login lagi.')};
 if(Auth.sess&&(!Auth.sess.tok||Date.now()>(Auth.sess.te||0))){Auth.sess=null;try{localStorage.removeItem('shx_sess')}catch(e){}}
 Auth.render();
+})();
+</script>
+
+<script>
+/* Background custom per tema: file lokal browser, editor khusus admin/developer. */
+(function(){
+ const el=document.createElement('div');el.id='site-bg';el.setAttribute('aria-hidden','true');
+ document.body.insertBefore(el,document.body.firstChild);
+ const DB='xysolar-backgrounds',STORE='files';let urls={light:'',dark:''},active='';
+ const admin=()=>!!(window.Auth&&Auth.sess&&Auth.sess.role==='developer');
+ const status=m=>{const n=document.getElementById('sitebg_status');if(n)n.textContent=m||''};
+ function sync(){const c=document.getElementById('bg_admin_controls');if(c)c.classList.toggle('hide',!admin())}
+ function db(){return new Promise((ok,no)=>{const q=indexedDB.open(DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(STORE);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+ async function get(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE).objectStore(STORE).get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error)})}
+ async function put(k,v){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).put(v,k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
+ async function del(k){const d=await db();return new Promise((ok,no)=>{const q=d.transaction(STORE,'readwrite').objectStore(STORE).delete(k);q.onsuccess=()=>ok();q.onerror=()=>no(q.error)})}
+ async function apply(k){try{const f=await get(k);el.innerHTML='';el.style.backgroundImage='';if(urls[k])URL.revokeObjectURL(urls[k]);urls[k]='';if(!f){active='';return}urls[k]=URL.createObjectURL(f);if(f.type==='video/mp4'){const v=document.createElement('video');v.src=urls[k];v.autoplay=true;v.loop=true;v.muted=true;v.playsInline=true;el.appendChild(v);v.play().catch(()=>{})}else el.style.backgroundImage='url("'+urls[k]+'")';active=k}catch(e){status('Background gagal dimuat.')}}
+ async function pick(k,f){if(!admin()){status('Hanya admin yang bisa mengganti background.');return}if(!f)return;if(!['image/jpeg','image/png','video/mp4'].includes(f.type)){status('Format harus JPG, PNG, atau MP4.');return}if(f.size>30*1024*1024){status('Ukuran maksimal 30 MB.');return}try{await put(k,f);await apply(k);status('Background '+k+' tersimpan di browser ini.')}catch(e){status('Gagal menyimpan background. Periksa ruang penyimpanan browser.')}}
+ async function clear(k){if(!admin()){status('Hanya admin yang bisa mengubah background.');return}try{await del(k);if(active===k){el.innerHTML='';el.style.backgroundImage='';active=''}status('Background '+k+' dihapus.')}catch(e){status('Gagal menghapus background.')}}
+ window.SiteBG={pick,clear,apply,sync};
+ const oldRender=Auth.render.bind(Auth);Auth.render=function(){const v=oldRender.apply(this,arguments);sync();return v};
+ sync();apply(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
 })();
 </script>
 </body>
