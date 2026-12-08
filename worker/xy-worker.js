@@ -113,6 +113,36 @@ export default {
       }
     }
 
+    /* ---------- notifications (KV + worker admin session) ---------- */
+    if (path === '/notifications' && req.method === 'GET') {
+      if (!env.DB) return json({ ok: false, error: 'KV DB belum dipasang.' }, 500);
+      const value = await env.DB.get('notifications');
+      return new Response(value || '{"items":[]}', {
+        headers: { ...cors, 'content-type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store, no-cache, must-revalidate' },
+      });
+    }
+    if (path === '/admin/notifications' && req.method === 'PUT') {
+      if (!(await admin())) return json({ ok: false, error: 'Sesi admin habis. Login ulang.' }, 401);
+      if (!env.DB) return json({ ok: false, error: 'KV DB belum dipasang.' }, 500);
+      const raw = await req.text();
+      if (raw.length > 150000) return json({ ok: false, error: 'Database notifikasi terlalu besar.' }, 413);
+      let data;
+      try { data = JSON.parse(raw); } catch { return json({ ok: false, error: 'JSON notifikasi tidak valid.' }, 400); }
+      if (!data || !Array.isArray(data.items)) return json({ ok: false, error: 'Format harus memiliki items[].' }, 400);
+      const allowed = ['all', 'developer', 'owner', 'moderator', 'resseler', 'free update', 'user'];
+      const items = data.items.slice(0, 100).filter(n =>
+        n && typeof n.id === 'string' && typeof n.title === 'string' &&
+        typeof n.msg === 'string' && n.id.length <= 80 && n.title.trim().length > 0
+      ).map(n => ({
+        id: n.id, title: n.title.trim().slice(0, 60), msg: n.msg.slice(0, 500),
+        type: ['pengumuman', 'update', 'sistem'].includes(n.type) ? n.type : 'pengumuman',
+        to: Array.isArray(n.to) ? n.to.filter(x => allowed.includes(x)).slice(0, 7) : ['all'],
+        by: String(n.by || 'developer').slice(0, 30), ts: Number(n.ts) || Date.now(),
+      }));
+      await env.DB.put('notifications', JSON.stringify({ items }));
+      return json({ ok: true, count: items.length });
+    }
+
     /* ---------- video banner owner ---------- */
     if (path === '/admin/video' || path === '/media/owner-banner' || path === '/media/owner-banner.mp4') {
       if (!env.MEDIA) return json({ ok: false, error: 'R2 bucket "MEDIA" belum dipasang di Worker.' }, 500);
