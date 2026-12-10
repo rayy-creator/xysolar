@@ -19,12 +19,12 @@ const UP = 'https://api.jerexd.my.id/api/downloader/';
 const EP = {
   tiktok:    { p: 'tiktok',               h: /(^|\.)tiktok\.com$/ },
   instagram: { p: 'instagram',            h: /(^|\.)(instagram\.com|instagr\.am)$/ },
-  pinterest: { p: 'pinterest-downloader', h: /(^|\.)(pinterest\.[a-z.]+|pin\.it)$/ },
+  pinterest: { p: 'pin', h: /(^|\.)(pinterest\.[a-z.]+|pin\.it)$/ },
   spotify:   { p: 'spotify',              h: /(^|\.)(spotify\.com|spotify\.link)$/ },
   youtube:   { p: 'youtube',              h: /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)$/ },
 };
 const endpoint = (env, t) => env['API_' + t.toUpperCase()] && /^https:\/\//.test(env['API_' + t.toUpperCase()]) ? env['API_' + t.toUpperCase()] : UP + EP[t].p;
-const ALIAS = { 'pinterest-downloader': 'pinterest', ig: 'instagram', tt: 'tiktok', yt: 'youtube', sp: 'spotify' };
+const ALIAS = { 'pin': 'pinterest', ig: 'instagram', tt: 'tiktok', yt: 'youtube', sp: 'spotify' };
 const MAX_VIDEO = 50 * 1048576, MAX_BACKGROUND = 30 * 1048576, MAX_SETTINGS = 3 * 1048576, WEEK = 7 * 864e5;
 const te = new TextEncoder(), td = new TextDecoder();
 // Login admin: isi secret ADMIN_USER / ADMIN_PASS di Cloudflare (disarankan). Kalau kosong, dipakai bawaan ini - GANTI.
